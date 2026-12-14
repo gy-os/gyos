@@ -1,6 +1,6 @@
 use super::pkg::{
     UpgradablePkg, apt_lists_available, is_live_session, is_valid_channel_url,
-    last_refresh_summary, list_pending_updates, read_update_channel, reboot_required, run_helper,
+    last_refresh_summary, list_pending_updates, read_update_channel, reboot_required,
 };
 use super::*;
 use std::cell::RefCell;
@@ -8,7 +8,7 @@ use std::rc::Rc;
 
 struct UpdateState {
     busy: bool,
-    has_updates: bool,
+    stale_index: bool,
 }
 
 fn pill(text: &str, class_name: &str) -> gtk::Label {
@@ -30,7 +30,7 @@ pub fn build(root: &gtk::Box) {
     let bar = toolbar(root, "Software Updater");
     let state = Rc::new(RefCell::new(UpdateState {
         busy: false,
-        has_updates: false,
+        stale_index: false,
     }));
 
     let page_box = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -129,28 +129,7 @@ pub fn build(root: &gtk::Box) {
     let list_box = gtk::Box::new(gtk::Orientation::Vertical, 8);
     page_box.append(&list_box);
 
-    let log_heading = label("Update Activity Log");
-    log_heading.add_css_class("section");
-    page_box.append(&log_heading);
-
-    let log_buf = gtk::TextBuffer::new(None);
-    let log_view = gtk::TextView::builder()
-        .buffer(&log_buf)
-        .editable(false)
-        .monospace(true)
-        .wrap_mode(gtk::WrapMode::WordChar)
-        .build();
-    log_view.add_css_class("log-view");
-    let log_scroll = gtk::ScrolledWindow::builder()
-        .child(&log_view)
-        .min_content_height(130)
-        .vexpand(false)
-        .build();
-    page_box.append(&log_scroll);
-
-    let progress = gtk::ProgressBar::new();
-    progress.set_visible(false);
-    root.append(&progress);
+    let activity = activity::Activity::new(root);
     let status_bar = status(root);
 
     let install_btn = gtk::Button::with_label("Install updates");
@@ -159,6 +138,7 @@ pub fn build(root: &gtk::Box) {
     type OpRunner = Rc<dyn Fn(Vec<String>, String)>;
     let ctx_run_op: Rc<RefCell<Option<OpRunner>>> = Rc::new(RefCell::new(None));
 
+    let generation = Rc::new(std::cell::Cell::new(0_u64));
     let refresh_view: Rc<dyn Fn()> = {
         let state = state.clone();
         let summary_title = summary_title.clone();
@@ -168,7 +148,11 @@ pub fn build(root: &gtk::Box) {
         let status_bar = status_bar.clone();
         let install_btn = install_btn.clone();
         let ctx_run_op = ctx_run_op.clone();
+        let generation = generation.clone();
         Rc::new(move || {
+            let generation = generation.clone();
+            let current = generation.get().wrapping_add(1);
+            generation.set(current);
             let state = state.clone();
             let summary_title = summary_title.clone();
             let summary_meta = summary_meta.clone();
@@ -191,7 +175,7 @@ pub fn build(root: &gtk::Box) {
                     .await
                     .unwrap_or_else(|_| {
                         (
-                            Vec::new(),
+                            Err("Update check interrupted.".to_owned()),
                             false,
                             String::new(),
                             false,
@@ -199,7 +183,20 @@ pub fn build(root: &gtk::Box) {
                         )
                     });
 
+                if current != generation.get() { return; }
                 reboot_banner.set_visible(need_reboot);
+                let updates = match updates {
+                    Ok(list) => list,
+                    Err(message) => {
+                        install_btn.set_sensitive(false);
+                        clear_box(&list_box);
+                        summary_title.set_label("Could not check installed packages");
+                        summary_meta.set_label("Refresh the index and try again.");
+                        list_box.append(&wrapped_label(&message));
+                        status_bar.set_label("Update check failed");
+                        return;
+                    }
+                };
                 let gyos_updates: Vec<&UpgradablePkg> =
                     updates.iter().filter(|u| u.is_gyos).collect();
                 let security: Vec<&UpgradablePkg> = updates
@@ -213,7 +210,6 @@ pub fn build(root: &gtk::Box) {
 
                 let sec_count = security.len();
                 let total = updates.len();
-                state.borrow_mut().has_updates = total > 0;
                 install_btn.set_sensitive(total > 0 && !state.borrow().busy);
 
                 let chan_tag = match channel_cfg.channel.as_str() {
@@ -222,7 +218,10 @@ pub fn build(root: &gtk::Box) {
                     _ => "Stable",
                 };
 
-                if total == 0 {
+                if state.borrow().stale_index {
+                    summary_title.set_label("Refresh failed. Package lists may be incomplete.");
+                    summary_meta.set_label(&format!("{total} updates found in the local cache. Check for updates again."));
+                } else if total == 0 {
                     if has_lists {
                         summary_title.set_label("Your system is up to date");
                     } else {
@@ -298,65 +297,35 @@ pub fn build(root: &gtk::Box) {
     let run_op: Rc<dyn Fn(Vec<String>, String)> = {
         let state = state.clone();
         let status_bar = status_bar.clone();
-        let progress = progress.clone();
-        let log_buf = log_buf.clone();
+        let activity = activity.clone();
         let install_btn = install_btn.clone();
-        let apply_chan_btn = apply_chan_btn.clone();
         let refresh_view = refresh_view.clone();
+        let bar = bar.clone();
+        let page_box = page_box.clone();
         Rc::new(move |args: Vec<String>, summary: String| {
-            if state.borrow().busy {
-                return;
-            }
+            if state.borrow().busy { return; }
+            generation.set(generation.get().wrapping_add(1));
             state.borrow_mut().busy = true;
             install_btn.set_sensitive(false);
-            apply_chan_btn.set_sensitive(false);
-            status_bar.set_label(&summary);
-            progress.set_visible(true);
-            log_buf.set_text(&format!("$ pkexec gyos-pkg-helper {}\n", args.join(" ")));
-
-            let p_tick = progress.clone();
-            let s_tick = state.clone();
-            glib::timeout_add_local(std::time::Duration::from_millis(120), move || {
-                if s_tick.borrow().busy {
-                    p_tick.pulse();
-                    glib::ControlFlow::Continue
-                } else {
-                    glib::ControlFlow::Break
-                }
-            });
-
+            page_box.set_sensitive(false);
+            bar.set_sensitive(false);
+            status_bar.hide();
             let state = state.clone();
             let status_bar = status_bar.clone();
-            let progress = progress.clone();
-            let log_buf = log_buf.clone();
-            let install_btn = install_btn.clone();
-            let apply_chan_btn = apply_chan_btn.clone();
+            let activity = activity.clone();
+            let bar = bar.clone();
+            let page_box = page_box.clone();
             let refresh_view = refresh_view.clone();
             glib::spawn_future_local(async move {
-                let res = gio::spawn_blocking(move || {
-                    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-                    run_helper(&refs)
-                })
-                .await
-                .unwrap_or_else(|_| Err("Background task aborted.".to_owned()));
-
-                state.borrow_mut().busy = false;
-                progress.set_visible(false);
-                apply_chan_btn.set_sensitive(true);
-                match res {
-                    Ok(out) => {
-                        let mut end = log_buf.end_iter();
-                        log_buf.insert(&mut end, &out);
-                        status_bar.set_label(&format!("{summary}   ·   Completed."));
-                    }
-                    Err(err) => {
-                        let mut end = log_buf.end_iter();
-                        log_buf.insert(&mut end, &err);
-                        status_bar.set_label(&format!("Error: {}", pkg::error_summary(&err)));
-                        install_btn.set_sensitive(state.borrow().has_updates);
-                        return;
-                    }
+                let ok = activity.run(&args, &summary).await;
+                if matches!(args[0].as_str(), "refresh" | "set-channel") {
+                    state.borrow_mut().stale_index = !ok;
                 }
+                state.borrow_mut().busy = false;
+                bar.set_sensitive(true);
+                page_box.set_sensitive(true);
+                status_bar.set_label(if ok {"Reading updated package status…"} else {"Checking installed packages after the error…"});
+                status_bar.show();
                 refresh_view();
             });
         })

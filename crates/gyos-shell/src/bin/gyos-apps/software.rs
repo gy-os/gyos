@@ -1,7 +1,7 @@
 use super::pkg::{
     self, CATEGORIES, CatalogEntry, SourceKind, apt_lists_available, browse_catalog,
     inspect_deb_file, installed_software, is_live_session, last_refresh_summary,
-    list_apt_sources, list_flatpak_remotes, run_helper,
+    list_apt_sources, list_flatpak_remotes,
 };
 use super::*;
 use std::cell::RefCell;
@@ -55,14 +55,10 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
     let installed_page = page(&stack, "installed", "Installed");
     let sources_page = page(&stack, "sources", "Sources");
 
-    let status_bar = status(root);
-    status_bar.set_selectable(true);
+    let activity = activity::Activity::new(root);
     let catalog_status = label("");
     catalog_status.add_css_class("muted");
     browse_page.append(&catalog_status);
-    let progress = gtk::ProgressBar::new();
-    progress.set_visible(false);
-    root.append(&progress);
 
     if is_live_session() {
         let note = wrapped_label(
@@ -111,49 +107,25 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
 
     let run_op: Rc<dyn Fn(Vec<String>, String)> = {
         let state = state.clone();
-        let status_bar = status_bar.clone();
-        let progress = progress.clone();
+        let activity = activity.clone();
         let ctx = ctx.clone();
+        let layout = layout.clone();
+        let bar = bar.clone();
         Rc::new(move |args: Vec<String>, summary: String| {
-            if state.borrow().busy {
-                return;
-            }
+            if state.borrow().busy { return; }
             state.borrow_mut().busy = true;
-            status_bar.set_tooltip_text(None);
-            status_bar.set_label(&summary);
-            progress.set_visible(true);
-            let progress_tick = progress.clone();
-            let state_tick = state.clone();
-            glib::timeout_add_local(std::time::Duration::from_millis(120), move || {
-                if state_tick.borrow().busy {
-                    progress_tick.pulse();
-                    glib::ControlFlow::Continue
-                } else {
-                    glib::ControlFlow::Break
-                }
-            });
-
+            layout.set_sensitive(false);
+            bar.set_sensitive(false);
+            let layout = layout.clone();
+            let bar = bar.clone();
             let state = state.clone();
-            let status_bar = status_bar.clone();
-            let progress = progress.clone();
+            let activity = activity.clone();
             let ctx = ctx.clone();
             glib::spawn_future_local(async move {
-                let res = gio::spawn_blocking(move || {
-                    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-                    run_helper(&refs)
-                })
-                .await
-                .unwrap_or_else(|_| Err("Background task aborted.".to_owned()));
-
+                activity.run(&args, &summary).await;
                 state.borrow_mut().busy = false;
-                progress.set_visible(false);
-                match res {
-                    Ok(_) => status_bar.set_label(&format!("{summary}   ·   Done.")),
-                    Err(e) => {
-                        status_bar.set_tooltip_text(Some(&e));
-                        status_bar.set_label(&format!("Error: {}", pkg::error_summary(&e)));
-                    }
-                }
+                layout.set_sensitive(true);
+                bar.set_sensitive(true);
                 if let Some(refresh) = ctx.borrow().as_ref() {
                     refresh();
                 }

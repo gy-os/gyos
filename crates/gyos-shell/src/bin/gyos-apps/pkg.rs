@@ -892,16 +892,20 @@ pub fn parse_flatpak_search(raw: &str) -> Vec<CatalogEntry> {
         .collect()
 }
 
-pub fn list_pending_updates() -> Vec<UpgradablePkg> {
-    let mut updates = Vec::new();
-    if let Some(raw) = cmd_stdout(
-        "apt-get",
-        &["-s", "--with-new-pkgs", "-o", "Debug::NoLocking=true", "upgrade"],
-    ) {
-        updates.extend(parse_apt_upgradable(&raw));
+fn check_output(program: &str, args: &[&str]) -> Result<String, String> {
+    let output = Command::new(program).args(args).env("LC_ALL","C").output()
+        .map_err(|e| format!("{program}: {e}"))?;
+    if !output.status.success() {
+        return Err(format!("{program}: {}", error_summary(&String::from_utf8_lossy(&output.stderr))));
     }
-    if !list_flatpak_remotes().is_empty()
-        && let Some(raw) = cmd_stdout(
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+pub fn list_pending_updates() -> Result<Vec<UpgradablePkg>, String> {
+    let raw = check_output("apt-get", &["-s", "--with-new-pkgs", "-o", "Debug::NoLocking=true", "upgrade"])?;
+    let mut updates = parse_apt_upgradable(&raw);
+    if !list_flatpak_remotes().is_empty() {
+        let raw = check_output(
             "flatpak",
             &[
                 "remote-ls",
@@ -909,8 +913,7 @@ pub fn list_pending_updates() -> Vec<UpgradablePkg> {
                 "--updates",
                 "--columns=application,version,origin",
             ],
-        )
-    {
+        )?;
         for line in raw.lines() {
             let cols: Vec<&str> = line.split('\t').collect();
             let Some(app_id) = cols.first().map(|s| s.trim()).filter(|s| !s.is_empty()) else {
@@ -927,7 +930,7 @@ pub fn list_pending_updates() -> Vec<UpgradablePkg> {
             });
         }
     }
-    updates
+    Ok(updates)
 }
 
 pub fn parse_apt_upgradable(raw: &str) -> Vec<UpgradablePkg> {
@@ -949,7 +952,7 @@ pub fn parse_apt_upgradable(raw: &str) -> Vec<UpgradablePkg> {
         };
         let Some(inner) = paren_part
             .strip_prefix('(')
-            .and_then(|s| s.strip_suffix(')'))
+            .and_then(|s| s.rsplit_once(')').map(|(record, _)| record))
         else {
             continue;
         };
@@ -990,38 +993,17 @@ pub fn error_summary(output: &str) -> &str {
         .unwrap_or("Package operation failed.")
 }
 
-pub fn run_helper(args: &[&str]) -> Result<String, String> {
-    let out = Command::new("pkexec")
-        .arg(HELPER_PATH)
-        .args(args)
-        .env("LC_ALL", "C")
-        .output()
-        .map_err(|e| format!("Failed to invoke package helper: {e}"))?;
-    let mut combined = String::from_utf8_lossy(&out.stdout).into_owned();
-    let err = String::from_utf8_lossy(&out.stderr);
-    if !err.trim().is_empty() {
-        if !combined.is_empty() && !combined.ends_with('\n') {
-            combined.push('\n');
-        }
-        combined.push_str(&err);
-    }
-    if out.status.success() {
-        Ok(combined)
-    } else {
-        let code = out.status.code().unwrap_or(-1);
-        if code == 126 || code == 127 {
-            Err("Authentication was cancelled or unavailable.".to_owned())
-        } else if combined.trim().is_empty() {
-            Err(format!("Package operation failed with exit status {code}."))
-        } else {
-            Err(combined)
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accepts_trailing_apt_dependency_markers() {
+        let list = parse_apt_upgradable("Inst gyos-desktop [1.2.1] (1.3.1 GYos:trixie [amd64]) []");
+        assert_eq!(list.len(), 1);
+        assert!(list[0].is_gyos);
+        assert_eq!(list[0].candidate_version, "1.3.1");
+    }
 
     #[test]
     fn reports_the_apt_cause_before_generic_advice() {

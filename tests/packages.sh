@@ -33,4 +33,6 @@ test "$(sh "$helper" install firefox-esr)" = "-o APT::Update::Error-Mode=any upd
 install -y --no-install-recommends -- firefox-esr"
 if UPDATE_RESULT=100 sh "$helper" install firefox-esr >/dev/null; then exit 1; fi
 test "$(sh "$helper" upgrade-gyos)" = 'install -y --no-install-recommends -- gyos-desktop gyos-shell'
+test "$(sh "$helper" --progress upgrade-gyos | tail -1)" = '-o APT::Status-Fd=3 -o Dpkg::Use-Pty=0 install -y --no-install-recommends -- gyos-desktop gyos-shell'
+if sh "$helper" --progress install --bad-option 2>/dev/null; then exit 1; fi
 echo "Package helper checks passed."

@@ -2,6 +2,12 @@
 
 GYos 0.8.0 provides native GTK4 **Software** and **Software Updater** applications built inside `gyos-apps` on top of Debian Trixie APT, Flatpak, XDG Desktop Portals, and polkit. No separate root GUI process, browser runtime, or telemetry service is used.
 
+## Live package activity in 1.3.1
+
+Software and Software Updater show the current operation, elapsed time and a live log. APT percentages refer to the current download or package phase. The bar pulses when the tool supplies no percentage. A finished download may be followed by unpacking and configuration. Wait for the process to finish before restarting.
+
+The window stays open during an operation. Expand **Activity log** for details or use **Copy log** to copy recent output. The log retains up to 1,200 lines and resets on the next operation. Check for local file names or private repository addresses before sharing it. A failure keeps the log open and displays the cause, exit status when available and a recovery suggestion. A failed refresh marks cached results as potentially incomplete.
+
 ## Upgrading from 1.2.1
 
 Select **Stable (GitHub Pages)** in **Software Updater**, click **Check for updates** and use **Install updates**. This applies all pending system updates. The dedicated **Update GYos** action and `gyos update` in 1.2.1 pass an unsupported option to APT. To update just the GYos packages on that version, run:
@@ -10,7 +16,7 @@ Select **Stable (GitHub Pages)** in **Software Updater**, click **Check for upda
 sudo apt update && sudo apt install --only-upgrade gyos-desktop gyos-shell
 ```
 
-Save your work and restart from Start. On 1.2.2 or later you can use **Update GYos** and **Restart now**. The update installs desktop files and binaries through APT. Changes to live boot media and installer-only files require a future ISO.
+Save your work and restart from Start. The command above can go directly to the latest Stable packages. On 1.2.2 or later you can use **Update GYos** and **Restart now**. Live progress appears when you next launch the updated apps. The update installs desktop files and binaries through APT. Changes to live boot media and installer-only files require a future ISO.
 
 Software refreshes missing or stale package lists on demand for catalog installations. The catalog installs Debian's `firefox-esr`. After refreshing Stable, `sudo apt install firefox` also works through the optional `gyos-firefox-esr` provider. Browser updates come from Debian. Hover over an installation failure to read the full output.
 

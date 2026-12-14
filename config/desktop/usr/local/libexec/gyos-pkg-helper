@@ -125,7 +125,20 @@ if [ "${1:-}" = check-args ]; then
     exit 0
 fi
 
+progress=no
+if [ "${1:-}" = --progress ]; then
+    progress=yes
+    shift
+fi
 validate_command "$@"
+
+run_apt() {
+    if [ "$progress" = yes ]; then
+        apt-get -o APT::Status-Fd=3 -o Dpkg::Use-Pty=0 "$@" 3>&1
+    else
+        apt-get "$@"
+    fi
+}
 
 if [ "$(id -u)" -ne 0 ]; then
     echo 'This helper must run as root via pkexec.' >&2
@@ -134,37 +147,40 @@ fi
 
 cmd=$1
 shift
+if [ "$progress" = yes ]; then
+    echo 'Authorized. Preparing package operation…'
+fi
 
 case "$cmd" in
     refresh)
-        apt-get -o APT::Update::Error-Mode=any update
+        run_apt -o APT::Update::Error-Mode=any update
         if [ -x /usr/bin/flatpak ] && [ -n "$(flatpak remotes --system --columns=name 2>/dev/null || true)" ]; then
-            flatpak update --appstream --system -y --noninteractive || true
+            flatpak update --appstream --system -y --noninteractive
         fi
         ;;
     install)
         # Live images ship the offline catalog without Debian package indexes.
         if ! apt-cache policy "$1" | grep -Eq '^[[:space:]]*Candidate: [0-9]' ||
            ! find /var/lib/apt/lists -maxdepth 0 -mtime -1 -print | grep -q .; then
-            apt-get -o APT::Update::Error-Mode=any update
+            run_apt -o APT::Update::Error-Mode=any update
         fi
-        apt-get install -y --no-install-recommends -- "$1"
+        run_apt install -y --no-install-recommends -- "$1"
         ;;
     install-deb)
         [ -f "$1" ] || { echo "Package file not found: $1" >&2; exit 2; }
-        apt-get install -y --no-install-recommends -- "$1"
+        run_apt install -y --no-install-recommends -- "$1"
         ;;
     remove)
-        apt-get remove -y -- "$1"
+        run_apt remove -y -- "$1"
         ;;
     upgrade)
-        apt-get upgrade -y --with-new-pkgs
+        run_apt upgrade -y --with-new-pkgs
         if [ -x /usr/bin/flatpak ] && [ -n "$(flatpak remotes --system --columns=name 2>/dev/null || true)" ]; then
             flatpak update --system -y --noninteractive
         fi
         ;;
     upgrade-gyos)
-        apt-get install -y --no-install-recommends -- gyos-desktop gyos-shell
+        run_apt install -y --no-install-recommends -- gyos-desktop gyos-shell
         ;;
     set-channel)
         channel_name=$1
@@ -188,7 +204,7 @@ Components: main
 Signed-By: /usr/share/keyrings/gyos-archive-keyring.gpg
 EOF
         chmod 0644 /etc/apt/sources.list.d/gyos.sources
-        apt-get -o APT::Update::Error-Mode=any update
+        run_apt -o APT::Update::Error-Mode=any update
         ;;
     flatpak-add-flathub)
         flatpak remote-add --if-not-exists --system flathub "$FLATHUB_URL"

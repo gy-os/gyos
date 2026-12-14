@@ -1,5 +1,7 @@
 # GYos
 
+**1.3.1** adds live package activity, phase progress and error details to Software and Software Updater. See [live activity and the one-time 1.2.1 upgrade instructions](docs/software.md#live-package-activity-in-131).
+
 **GYos 1.3.0** is available through the signed Stable feed. Open **Software Updater → Check for updates → Update GYos** on 1.2.2, then save your work and restart. Open **Settings → Network & internet** to configure your adapter. See [the desktop guide](docs/desktop.md) for Wi-Fi, manual IPv4, DNS, Start and appearance.
 
 GYos is a Debian-based Linux system with its own desktop environment. Version **1.2.1** fixed desktop/compositor rendering when VMware 3D acceleration (`vmwgfx`) is enabled (routing `labwc` through Pixman and GTK4 apps/greeter through Cairo, imported into `systemd --user` and D-Bus activation), adds the user-friendly `gyos` CLI (`gyos keyboard de`, `gyos shell`, `gyos update`, `gyos channel`, `gyos install`, `gyos display`, `gyos logs`, `gyos info`), and adds an interactive Keyboard layout selector in **Settings -> Taskbar & Desktop**. It builds on **1.2.0** direct in-OS updates via the GPG-signed Debian APT repository on GitHub Pages (`https://gy-os.github.io/gyos/`). Source code and package feeds live at [github.com/gy-os/gyos](https://github.com/gy-os/gyos).

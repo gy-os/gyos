@@ -12,9 +12,13 @@ fn preview() {
     let prefs = gio::Settings::new("org.gyos.Desktop");
     let dir = std::env::var("GYOS_PREVIEW").unwrap();
     for mode in [
-        "network", "personal", "software", "monitor", "files", "bloom",
+        "network", "personal", "software", "monitor", "files", "bloom", "activity",
     ] {
-        if let Ok(only)=std::env::var("GYOS_PREVIEW_ONLY") && mode!=only {continue;}
+        if let Ok(only) = std::env::var("GYOS_PREVIEW_ONLY")
+            && mode != only
+        {
+            continue;
+        }
         prefs
             .set_string(
                 "appearance",
@@ -35,7 +39,33 @@ fn preview() {
         root.add_css_class("workspace");
         win.set_child(Some(&root));
         gyos_shell::install(&win, &prefs, include_str!("apps.css"), false);
-        if mode == "bloom" {
+        if mode == "activity" {
+            toolbar(&root, "Software Updater");
+            let body = gtk::Box::new(gtk::Orientation::Vertical, 8);
+            body.add_css_class("page");
+            body.set_vexpand(true);
+            let heading = label("Preview · Simulated package events");
+            heading.add_css_class("heading");
+            body.append(&heading);
+            root.append(&body);
+            let panel = activity::Activity::new(&root);
+            glib::spawn_future_local(async move {
+                let fixture = "echo 'dlstatus:1:35:Retrieving file 1 of 2'
+sleep 0.4
+echo 'dlstatus:2:100:Retrieving file 2 of 2'
+sleep 0.4
+echo 'pmstatus:gyos-shell:42:Unpacking gyos-shell'
+sleep 2
+echo 'E: Failed to fetch archive' >&2
+exit 100";
+                panel
+                    .run_command(
+                        &["sh".as_ref(), "-c".as_ref(), fixture.as_ref()],
+                        "Installing GYos system updates…",
+                    )
+                    .await;
+            });
+        } else if mode == "bloom" {
             gyos_shell::install(&win, &prefs, include_str!("../../shell.css"), false);
             root.append(&gyos_shell::wallpaper::scene("bloom"));
         } else if mode == "software" {
@@ -47,7 +77,12 @@ fn preview() {
                 &win,
                 &root,
                 &prefs,
-                Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs").canonicalize().unwrap()),
+                Some(
+                    Path::new(env!("CARGO_MANIFEST_DIR"))
+                        .join("../../docs")
+                        .canonicalize()
+                        .unwrap(),
+                ),
             );
         } else {
             settings::build(&win, &root, &prefs, Some(mode));
@@ -67,6 +102,16 @@ fn preview() {
             .unwrap()
             .render_texture(&snapshot.to_node().unwrap(), None);
         texture.save_to_png(format!("{dir}/{mode}.png")).unwrap();
+        if mode == "activity" {
+            ctx.block_on(glib::timeout_future(std::time::Duration::from_secs(2)));
+            let snapshot = gtk::Snapshot::new();
+            image.snapshot(&snapshot, root.width() as f64, root.height() as f64);
+            win.renderer()
+                .unwrap()
+                .render_texture(&snapshot.to_node().unwrap(), None)
+                .save_to_png(format!("{dir}/activity-error.png"))
+                .unwrap();
+        }
         println!("{} {} x {}", mode, root.width(), root.height());
         win.close();
     }

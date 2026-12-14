@@ -66,3 +66,8 @@
 .workspace .app-mark.rose { background: linear-gradient(160deg, #ce5884, #80284a); }
 .workspace .catalog .card button { padding: 4px 8px; }
 .workspace entry:focus-within, .workspace searchentry:focus-within { border-color: @gy_accent; }
+.workspace .activity { background: @gy_surface; border-top: 1px solid @gy_outline; padding: 10px 18px; }
+.workspace .activity button { padding: 4px 8px; }
+.workspace .activity.failed { border-top: 2px solid @gy_accent; }
+.workspace .activity progressbar progress { border-color: @gy_accent; min-height: 4px; }
+.workspace .activity .log-view { font-size: 0.9em; margin-top: 6px; }
