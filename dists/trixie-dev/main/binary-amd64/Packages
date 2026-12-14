@@ -1,0 +1,66 @@
+Package: gyos-desktop
+Architecture: amd64
+Version: 1.2.0
+Priority: optional
+Section: metapackages
+Maintainer: GYos contributors
+Depends: gyos-shell (= 1.2.0), labwc, greetd, thunar, thunar-archive-plugin, gvfs, xfce4-terminal, mousepad, pavucontrol, pulseaudio-utils, wlr-randr, swaylock, sway-notification-center, pipewire, pipewire-pulse, wireplumber, wl-clipboard, slurp, flatpak, xdg-desktop-portal, xdg-desktop-portal-gtk, mate-polkit, polkitd, pkexec, xdg-user-dirs, usbutils, pciutils, nftables, zram-tools
+Filename: pool/trixie-dev/g/gyos/gyos-desktop_1.2.0_amd64.deb
+Size: 10204
+MD5sum: c78a67b783ea083f96821bd944716a79
+SHA1: a464e18a7f457246249d82ce86c68ac70b4850ad
+SHA256: b29584b607967630e3d6bcd19d937116f611f4b95818bb1ebaef836d4851a119
+SHA512: cdfed2e67bbaf4b45ebffc8ea5f1450739aba42b78c5ae7c07c8e1118982964feb72bab1d79ee6e99073264d3ba85dd4e362e21c8908306f29468142326feb7a
+Description: GYos desktop configuration, policies, themes, and APT keyring
+ Permanent system defaults, labwc configuration, dark theme, polkit rules,
+ and GYos APT repository keyring/sources for GYos installations.
+
+Package: gyos-desktop
+Architecture: amd64
+Version: 1.2.1
+Priority: optional
+Section: metapackages
+Maintainer: GYos contributors
+Depends: gyos-shell (= 1.2.1), labwc, greetd, thunar, thunar-archive-plugin, gvfs, xfce4-terminal, mousepad, pavucontrol, pulseaudio-utils, wlr-randr, swaylock, sway-notification-center, pipewire, pipewire-pulse, wireplumber, wl-clipboard, slurp, flatpak, xdg-desktop-portal, xdg-desktop-portal-gtk, mate-polkit, polkitd, pkexec, xdg-user-dirs, usbutils, pciutils, nftables, zram-tools
+Filename: pool/trixie-dev/g/gyos/gyos-desktop_1.2.1_amd64.deb
+Size: 11940
+MD5sum: b5529e68de28d56fee0bc4f37350f578
+SHA1: 5510b17c6de3508f512ddccaed4cfee65d6cc106
+SHA256: 2611d162225174bacaeb7bb1c0c60d5ed1d287b8354309f6edf4d08f782c9580
+SHA512: c7ff210f5cb8ec22208f710f4beefe8c26fa858d6fe13813158d64d72d6f7887efb696a2b22622c8704737df2eed50ffd589b576ce246f0e932aec9a3935d61f
+Description: GYos desktop configuration, policies, themes, and APT keyring
+ Permanent system defaults, labwc configuration, dark theme, polkit rules,
+ and GYos APT repository keyring/sources for GYos installations.
+
+Package: gyos-shell
+Architecture: amd64
+Version: 1.2.0
+Priority: optional
+Section: x11
+Maintainer: GYos contributors
+Depends: libc6, libgcc-s1, libgtk-4-1, libgtk4-layer-shell0, adwaita-icon-theme, librsvg2-common, sway-notification-center, wireplumber, pulseaudio-utils, pavucontrol, wlr-randr, swaylock, thunar, xfce4-terminal, mousepad, usbutils, pciutils, xdg-user-dirs, coreutils, hostname, procps, util-linux, dconf-gsettings-backend, gsettings-desktop-schemas, libglib2.0-bin, desktop-file-utils, apt, pkexec, flatpak
+Filename: pool/trixie-dev/g/gyos/gyos-shell_1.2.0_amd64.deb
+Size: 1467876
+MD5sum: 7984a14731c873cbe4a684aed134a2e2
+SHA1: 4f969d019258b1ca2e999c37cb2b148754f24ce2
+SHA256: aec04da430a7e656bcefb23325a3b85da51cabe177c5a83db1c2219a42e8e380
+SHA512: 7ba38e0a62727edefaf58b6c08bd34652d8cddcb651ceb1650ecf9029c15ed2531e7e0c58db77e4c9e276818e5a0d9f4ad5e0a972612e2954471f4fb1de262bc
+Description: GYos desktop shell, greeter, and system applications
+ Native GTK4 desktop shell, greeter, mixer, and system tools for the GYos labwc session.
+
+Package: gyos-shell
+Architecture: amd64
+Version: 1.2.1
+Priority: optional
+Section: x11
+Maintainer: GYos contributors
+Depends: libc6, libgcc-s1, libgtk-4-1, libgtk4-layer-shell0, adwaita-icon-theme, librsvg2-common, sway-notification-center, wireplumber, pulseaudio-utils, pavucontrol, wlr-randr, swaylock, thunar, xfce4-terminal, mousepad, usbutils, pciutils, xdg-user-dirs, coreutils, hostname, procps, util-linux, dconf-gsettings-backend, gsettings-desktop-schemas, libglib2.0-bin, desktop-file-utils, apt, pkexec, flatpak
+Filename: pool/trixie-dev/g/gyos/gyos-shell_1.2.1_amd64.deb
+Size: 1469088
+MD5sum: 55823f91fbd6404ba406fa08de7faba1
+SHA1: 71418b7ecaba64ad48093aef6ce8b256d597210c
+SHA256: d45bc4e15f8cb0d701272e0a58fd6a6e1c8df3e5a1408095b5e1b3d51cea74b3
+SHA512: acc3412503c76bb3d9de540da327cd5747c8bed76a773a0a756ca65cc86fdc630d0c830a6248d8bfa89293b89ee82fedabc708e4b59402f27420f45da15ff4d7
+Description: GYos desktop shell, greeter, and system applications
+ Native GTK4 desktop shell, greeter, mixer, and system tools for the GYos labwc session.
+

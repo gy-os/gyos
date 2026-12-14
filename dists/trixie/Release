@@ -1,0 +1,23 @@
+Architectures: amd64
+Codename: trixie
+Components: main
+Date: Mon, 14 Dec 2026 04:25:17 +0000
+Label: GYos
+Origin: GYos
+Suite: trixie
+MD5Sum:
+ 3e6fb92232f83d6872657ba54965baee              132 Release
+ daa49b5ea9f8f08f2f0e6063b67a60a2             4294 main/binary-amd64/Packages
+ ffe76bf5788809226aa88601ba44a319             1516 main/binary-amd64/Packages.gz
+SHA1:
+ 59f8263631a34ef7199ece288c84fd9572958e9d              132 Release
+ 6cd5b03325ed5a529178fe53ba1cc8061c5ec2bd             4294 main/binary-amd64/Packages
+ 598a00a36e39b8f87c02333bbbf3179198c4ce0d             1516 main/binary-amd64/Packages.gz
+SHA256:
+ 211ab001b55a37a3251d893a09102f653fb5579a8b78548142052db5373ae095              132 Release
+ e0601bf0e4ff0692f976670817902976a57923bc287ddbbe8c5aa8b9e308c98e             4294 main/binary-amd64/Packages
+ 9085c59e4b8d121aead35cf50f1e736a9a9f0ff8fe42da0a886e376ebc366b74             1516 main/binary-amd64/Packages.gz
+SHA512:
+ c8361675e61870ce4f6f3ff4b3b1cc06321b67e8072fcddf931a3ef746b04f3007ee3be8d4c009c124951bb9ebe6ed0a35b49198ee1e4dc4fdcebb33158c4097              132 Release
+ 0c02c8807f85c6402c0cb1664608c08b1df53f72e5f9f1722d7555c466abd9969ccba0f05cfb238d230c539c470946b9877ec729ed45bcc24f3c2154d57a9c09             4294 main/binary-amd64/Packages
+ 4db96e37dd1ea12b020148fb0f75f48539583c0f5eccdfbd11e4babbcd69f176f3be823f2409d736dd1d393dd48de17e6ea0b84ecfdc77fe1b6ef92c4060736a             1516 main/binary-amd64/Packages.gz

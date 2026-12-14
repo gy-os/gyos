@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64
+Codename: trixie-dev
+Components: main
+Date: Mon, 14 Dec 2026 04:25:17 +0000
+Label: GYos
+Origin: GYos
+Suite: trixie-dev
+MD5Sum:
+ 80d6d442b54a384c5a4a75059eb637b2              140 Release
+ ee115292339bdb4911d4c5568e827018             4310 main/binary-amd64/Packages
+ e121070d94e6bf62633e08a415179f7c             1519 main/binary-amd64/Packages.gz
+SHA1:
+ c10695a074a62117ab3c6f3d3e4514af9e7be497              140 Release
+ c9ab933fbcabe81531ef1c1b89c717f81056f8a0             4310 main/binary-amd64/Packages
+ c42b74ff1a43cfef750bf406766708f2e6c76145             1519 main/binary-amd64/Packages.gz
+SHA256:
+ f58d601d49918265ea911c88c212b62f86d67b1d20a5078f5ecc8e85315e521f              140 Release
+ d1754f2f8017b3ccb578352244326c6e4940be0a14ba54574c6d9e2a86f9b22c             4310 main/binary-amd64/Packages
+ dfb3742044995b525033521a8ff72daf4e9846bcc2a026338fa9ff9eee77c9c3             1519 main/binary-amd64/Packages.gz
+SHA512:
+ dbfec4063ef40fbcbebfef60098b5bbedccba1e89fd700b262f8f0d0645d0ffbcbd3c22ed46f216b208d0bf79cd4cb0abdbe88d9fdb337c1b72fdc3ca1b67e40              140 Release
+ d27b4a674cb1348796bb82b6c420b8653adf7beefc66052663a589c8a2794ecb5bb0fcb47e170ce20a05253b64070eff4abf29910e999cff40d199e28f4c4540             4310 main/binary-amd64/Packages
+ d18377bc08d40143921f7a14503f61706af4df1e77130b9e2c74f823864188c2cbe026c944b99a42467308bad4b875fcc324a802f667c33854d65c2071628239             1519 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEMhchHwd2bP+U6JSBzNLY/BRTbe8FAmsfb60ACgkQzNLY/BRT
+be+KnhAAkMxH45Ln3lv7tM7pUmQzshhIBONChhkeKaO0M+8AWs2/BFRQBS0bE8zo
++Fh4+2vSOWgjXTT2Oo1hr2P4ExdV3N2Y8wFsvbBzx+7HiPRSLOelBJPdAeZ9n6Zr
+aBLGKxS4w2WjDcu6aRKs+3vtHn6YrhFVaoAOuSqksHHb3VLtX84y6g44v65YYZ7j
++x/lseRW3cwExC52c/ShN+PlZcp6it6foPZ+PQyoFP4UWx6YGxinT3YDzESbQs27
+99I4n/eCbC/G4esoNfrLUPtrZGLHyeJmHBCDkYk0plzt/D2FeT+0H6e2YxhwzPfX
+cybgHupwT8UY0jjDhd3CtmhLukxJFS3x0w5jl8+ZTXwmPgW7B31Qe1Xv/C3OkkWW
+5UhE2KckhyDtzn05xJHgJKZzF6+U/NYG5lMQFEh52depT9VJGupIzIm+YZQkJzc7
+Ai9q//507txHIbTbObBB/0Phxs2sEM9uT9zFW2WSLHdXRbfnKnn7GdAPy1MT80Ay
+qQwx1Lg7CTwLrj4IEv8Wt1f9bMdreS4xnHIMJbVXJt2QNXmeRdTGgv27itwKw99x
+9IXeW9tgHeLPhkJ+fI/WFRsSeejS/gG2uo+m0XkDlNeTdQPvgcORd7II5YsjsE12
+uGkKcfgfQXDVQA19VJr90Iv2qPdETV8n21Wc7K0fnpF9psmV/iA=
+=REza
+-----END PGP SIGNATURE-----

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GYos APT Package Repository</title>
+<style>
+  body { background:#0a0a0a; color:#fafafa; font-family:ui-sans-serif,system-ui,sans-serif; max-width:720px; margin:48px auto; padding:0 20px; line-height:1.6; }
+  .card { background:#111111; border:1px solid #262626; border-radius:12px; padding:20px; margin:16px 0; }
+  code, pre { background:#171717; border:1px solid #27272a; border-radius:8px; padding:2px 6px; font-size:0.9em; }
+  pre { padding:14px; overflow-x:auto; }
+  a { color:#ededed; }
+  .muted { color:#a1a1aa; }
+</style>
+</head>
+<body>
+<h1>GYos APT Repository</h1>
+<p class="muted">Official Debian Trixie package repository for <code>gyos-shell</code> and <code>gyos-desktop</code>.</p>
+<div class="card">
+  <strong>Channels</strong>
+  <ul>
+    <li><code>trixie</code> (Stable): latest indexed version <code>1.2.1</code></li>
+    <li><code>trixie-dev</code> (Dev): latest indexed version <code>1.2.1</code></li>
+  </ul>
+  <p><a href="gyos-archive-keyring.asc">Download ASCII GPG key</a> &middot; <a href="gyos-archive-keyring.gpg">Binary keyring</a></p>
+</div>
+<div class="card">
+  <strong>Configure APT manually</strong>
+  <pre>Types: deb
+URIs: https://gy-os.github.io/gyos
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/gyos-archive-keyring.gpg</pre>
+</div>
+</body>
+</html>
