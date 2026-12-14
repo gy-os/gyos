@@ -37,6 +37,9 @@ fn known_desktop_id(app_id: &str, title: &str) -> Option<&'static str> {
         return Some("org.gyos.editor.desktop");
     }
     if matches!(lower_id.as_str(), "gyos-apps" | "org.gyos.apps") {
+        if lower_title == "files" || lower_title == "gyos files" {
+            return Some("org.gyos.browser.desktop");
+        }
         if lower_title.starts_with("software updater") {
             return Some("org.gyos.updates.desktop");
         }
@@ -173,6 +176,8 @@ fn make_task_button(
     btn.update_property(&[gtk::accessible::Property::Label(accessible_name)]);
 
     let inner = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    inner.set_halign(gtk::Align::Center);
+    inner.set_valign(gtk::Align::Center);
     inner.append(&icon);
     if let Some(text) = label_text {
         let lbl = gtk::Label::new(Some(text));
@@ -264,9 +269,9 @@ impl Taskbar {
 
         let show_labels = self.prefs.boolean("taskbar-labels");
         let icon_size = match self.prefs.string("taskbar-size").as_str() {
-            "compact" => 18,
-            "large" => 26,
-            _ => 22,
+            "compact" => 22,
+            "large" => 32,
+            _ => 28,
         };
         let pinned: Vec<String> = self
             .prefs

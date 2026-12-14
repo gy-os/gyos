@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Files
+Name=Thunar Files
 Comment=Browse folders, open files, and manage local storage
 Icon=org.gyos.files
 Exec=thunar %U

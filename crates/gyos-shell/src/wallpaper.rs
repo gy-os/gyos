@@ -6,7 +6,8 @@ use gtk::{
     prelude::*,
 };
 
-pub const SCENES: [(&str, &str); 5] = [
+pub const SCENES: [(&str, &str); 6] = [
+    ("Bloom", "bloom"),
     ("Obsidian", "obsidian"),
     ("Carbon", "carbon"),
     ("Ocean", "ocean"),
@@ -71,9 +72,17 @@ fn draw_vercel(cr: &Context, w: f64, h: f64, carbon: bool) {
 
     // Minimalist monochrome horizon geometry.
     let layers: &[(u32, f64, f64, f64)] = if carbon {
-        &[(0x18181d, 610., 540., 600.), (0x111115, 680., 640., 690.), (0x09090b, 770., 740., 760.)]
+        &[
+            (0x18181d, 610., 540., 600.),
+            (0x111115, 680., 640., 690.),
+            (0x09090b, 770., 740., 760.),
+        ]
     } else {
-        &[(0x111114, 620., 555., 610.), (0x0b0b0d, 700., 655., 695.), (0x060607, 780., 748., 770.)]
+        &[
+            (0x111114, 620., 555., 610.),
+            (0x0b0b0d, 700., 655., 695.),
+            (0x060607, 780., 748., 770.),
+        ]
     };
     for &(color, start, mid, end) in layers {
         cr.move_to(0., start);
@@ -86,6 +95,56 @@ fn draw_vercel(cr: &Context, w: f64, h: f64, carbon: bool) {
 }
 
 fn draw(cr: &Context, w: f64, h: f64, key: &str) {
+    if key == "bloom" {
+        cr.scale(w / 1600., h / 900.);
+        gradient(cr, 0., 900., &[0x111726, 0x372338, 0x812d52]);
+        for (x, y, r, intensity) in [(1040., 480., 680., 0.46), (340., 840., 640., 0.32)] {
+            let glow = RadialGradient::new(x, y, 0., x, y, r);
+            glow.add_color_stop_rgba(0., 1., 0.32, 0.46, intensity);
+            glow.add_color_stop_rgba(1., 0.84, 0.24, 0.39, 0.);
+            let _ = cr.set_source(&glow);
+            let _ = cr.paint();
+        }
+        // Curved overlapping sheets, each with a soft rim and shaded reverse.
+        for (i, (start, c1, c2, end, hue)) in [
+            (760., 780., 140., 540., 0xa84062),
+            (610., -180., 1060., 720., 0x642641),
+            (960., 940., -200., 370., 0xc95369),
+            (790., 290., 1120., 620., 0x923454),
+            (1030., 890., 350., 580., 0x502244),
+            (750., 510., 1060., 870., 0x391b36),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let (r, g, b) = rgb(hue);
+            let brush = LinearGradient::new(0., 300., 1600., 750.);
+            for (p, k) in [
+                (0., 0.36),
+                (0.24, 1.),
+                (0.52, 0.28),
+                (0.78, 1.08),
+                (1., 0.45),
+            ] {
+                let t = if i % 2 == 0 { p } else { 1. - p };
+                brush.add_color_stop_rgb(t, r * k, g * k, b * k + 0.045);
+            }
+            cr.move_to(-8., start);
+            cr.curve_to(500., c1, 1180., c2, 1608., end);
+            cr.line_to(1608., 1080.);
+            cr.line_to(-8., 1080.);
+            cr.close_path();
+            let _ = cr.set_source(&brush);
+            let _ = cr.fill_preserve();
+            for (width, alpha) in [(24., 0.018), (10., 0.04), (4., 0.075), (1.4, 0.32)] {
+                cr.set_source_rgba(1., 0.76, 0.8, alpha);
+                cr.set_line_width(width);
+                let _ = cr.stroke_preserve();
+            }
+            cr.new_path();
+        }
+        return;
+    }
     if key == "obsidian" || key == "carbon" {
         draw_vercel(cr, w, h, key == "carbon");
         return;
@@ -225,4 +284,70 @@ pub fn bind(window: &gtk::ApplicationWindow, prefs: &gio::Settings) {
     apply(prefs, "");
     prefs.connect_changed(Some("background"), apply.clone());
     prefs.connect_changed(Some("wallpaper"), apply);
+}
+
+/// Sample wallpaper at low resolution, then interpolate behind the panel.
+/// This keeps the software renderer independent of compositor effects.
+pub fn glass(body: &gtk::Box, prefs: &gio::Settings) -> gtk::Overlay {
+    let overlay = gtk::Overlay::new();
+    overlay.add_css_class("glass");
+    overlay.set_overflow(gtk::Overflow::Hidden);
+    let sample = gtk::DrawingArea::new();
+    sample.set_can_target(false);
+    sample.set_opacity(0.88);
+    overlay.set_child(Some(&sample));
+    overlay.add_overlay(body);
+    overlay.set_measure_overlay(body, true);
+    let weak = sample.downgrade();
+    let refresh = move |prefs: &gio::Settings, _: &str| {
+        let Some(area) = weak.upgrade() else { return };
+        let key = prefs.string("background");
+        let path = prefs.string("wallpaper");
+        let Ok(surface) = gtk::cairo::ImageSurface::create(gtk::cairo::Format::Rgb24, 32, 18)
+        else {
+            return;
+        };
+        let Ok(ctx) = Context::new(&surface) else {
+            return;
+        };
+        draw(&ctx, 32., 18., &key);
+        area.set_draw_func(move |_, cr, w, h| {
+            cr.scale(w as f64 / 32., h as f64 / 18.);
+            let _ = cr.set_source_surface(&surface, 0., 0.);
+            cr.source().set_extend(gtk::cairo::Extend::Pad);
+            cr.source().set_filter(gtk::cairo::Filter::Bilinear);
+            let _ = cr.paint();
+        });
+        if path.is_empty() {
+            return;
+        }
+        let weak = area.downgrade();
+        let prefs = prefs.clone();
+        glib::spawn_future_local(async move {
+            let file = gio::File::for_path(path.as_str());
+            let Ok(stream) = file.read_future(glib::Priority::LOW).await else {
+                return;
+            };
+            let Ok(photo) = Pixbuf::from_stream_at_scale_future(&stream, 32, 18, false).await
+            else {
+                return;
+            };
+            if prefs.string("wallpaper") != path {
+                return;
+            }
+            if let Some(area) = weak.upgrade() {
+                area.set_draw_func(move |_, cr, w, h| {
+                    cr.scale(w as f64 / 32., h as f64 / 18.);
+                    cr.set_source_pixbuf(&photo, 0., 0.);
+                    cr.source().set_extend(gtk::cairo::Extend::Pad);
+                    cr.source().set_filter(gtk::cairo::Filter::Bilinear);
+                    let _ = cr.paint();
+                });
+            }
+        });
+    };
+    refresh(prefs, "");
+    prefs.connect_changed(Some("background"), refresh.clone());
+    prefs.connect_changed(Some("wallpaper"), refresh);
+    overlay
 }

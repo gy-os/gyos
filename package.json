@@ -6,6 +6,7 @@
     "doctor": "bun scripts/gyos.ts doctor",
     "setup": "bun scripts/gyos.ts setup",
     "check": "bun scripts/gyos.ts check",
+    "preview": "bun scripts/gyos.ts preview",
     "build": "bun scripts/gyos.ts build",
     "dev": "bun scripts/gyos.ts dev",
     "update": "bun scripts/gyos.ts update",

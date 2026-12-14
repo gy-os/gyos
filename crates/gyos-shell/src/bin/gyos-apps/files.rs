@@ -74,7 +74,7 @@ impl Browser {
                 r.append(&gtk::Image::from_icon_name(if file {
                     "text-x-generic-symbolic"
                 } else {
-                    "folder-symbolic"
+                    "org.gyos.files"
                 }));
                 let name = path.file_name().unwrap_or_default().to_string_lossy();
                 r.append(&label(&name));
@@ -203,7 +203,14 @@ pub fn build(win: &Window, root: &gtk::Box, prefs: &gio::Settings, path: Option<
     root.append(&nav);
     let list = gtk::ListBox::new();
     list.set_activate_on_single_click(false);
-    scroll(root, &list);
+    let layout = row();
+    root.append(&layout);
+    let places = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    places.add_css_class("places");
+    places.set_hexpand(false);
+    layout.append(&gtk::ScrolledWindow::builder().child(&places)
+        .hscrollbar_policy(gtk::PolicyType::Never).hexpand(false).propagate_natural_width(true).build());
+    scroll(&layout, &list);
     let b = Rc::new(Browser {
         dir: RefCell::new(glib::home_dir()),
         paths: RefCell::new(vec![]),
@@ -216,6 +223,31 @@ pub fn build(win: &Window, root: &gtk::Box, prefs: &gio::Settings, path: Option<
         status: status(root),
         prefs: prefs.clone(),
         generation: Cell::new(0),
+    });
+    for (name, icon, path) in [
+        ("Home", "user-home-symbolic", Some(glib::home_dir())),
+        ("Desktop", "user-desktop-symbolic", glib::user_special_dir(glib::UserDirectory::Desktop)),
+        ("Documents", "folder-documents-symbolic", glib::user_special_dir(glib::UserDirectory::Documents)),
+        ("Downloads", "folder-download-symbolic", glib::user_special_dir(glib::UserDirectory::Downloads)),
+        ("Pictures", "folder-pictures-symbolic", glib::user_special_dir(glib::UserDirectory::Pictures)),
+        ("Music", "folder-music-symbolic", glib::user_special_dir(glib::UserDirectory::Music)),
+        ("File system", "drive-harddisk-symbolic", Some(PathBuf::from("/"))),
+    ] {
+        let Some(path) = path else { continue };
+        let link = gtk::Button::new();
+        let content = row();
+        content.append(&gtk::Image::from_icon_name(icon));
+        content.append(&label(name));
+        link.set_child(Some(&content));
+        let browser = b.clone();
+        link.connect_clicked(move |_| browser.navigate(path.clone(), true));
+        places.append(&link);
+    }
+    let browser = b.clone();
+    button(&places, "Open in Thunar", move || {
+        if let Err(e) = std::process::Command::new("thunar").arg(&*browser.dir.borrow()).spawn() {
+            browser.status.set_label(&e.to_string());
+        }
     });
     nav.append(&b.path);
     nav.append(&b.search);

@@ -6,11 +6,11 @@
     </key>
     <key name="accent" type="s">
       <choices>
-        <choice value="mono"/><choice value="blue"/><choice value="emerald"/>
+        <choice value="rose"/><choice value="mono"/><choice value="blue"/><choice value="emerald"/>
         <choice value="violet"/><choice value="amber"/>
         <choice value="sky"/><choice value="mint"/><choice value="iris"/>
       </choices>
-      <default>'mono'</default>
+      <default>'rose'</default>
     </key>
     <key name="high-contrast" type="b"><default>false</default></key>
     <key name="large-text" type="b"><default>false</default></key>
@@ -18,10 +18,10 @@
     <key name="wallpaper" type="s"><default>''</default></key>
     <key name="background" type="s">
       <choices>
-        <choice value="obsidian"/><choice value="carbon"/>
+        <choice value="bloom"/><choice value="obsidian"/><choice value="carbon"/>
         <choice value="ocean"/><choice value="dusk"/><choice value="forest"/>
       </choices>
-      <default>'obsidian'</default>
+      <default>'bloom'</default>
     </key>
     <key name="clock-12h" type="b"><default>false</default></key>
     <key name="hidden-files" type="b"><default>false</default></key>
@@ -36,7 +36,7 @@
       <default>'standard'</default>
     </key>
     <key name="pinned-apps" type="as">
-      <default>['org.gyos.files.desktop', 'org.gyos.terminal.desktop', 'org.gyos.software.desktop', 'org.gyos.settings.desktop']</default>
+      <default>['org.gyos.browser.desktop', 'org.gyos.terminal.desktop', 'org.gyos.software.desktop', 'org.gyos.editor.desktop', 'org.gyos.monitor.desktop', 'org.gyos.settings.desktop']</default>
     </key>
     <key name="show-desktop-icons" type="b"><default>true</default></key>
   </schema>

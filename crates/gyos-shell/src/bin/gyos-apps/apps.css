@@ -1,5 +1,5 @@
 .workspace { background: @gy_canvas; color: @gy_ink; }
-.workspace .toolbar { padding: 12px 18px; background: @gy_header; border-bottom: 1px solid @gy_divider; }
+.workspace .toolbar { padding: 8px 16px; background: @gy_header; border-bottom: 1px solid @gy_divider; }
 .workspace .heading { font-size: 1.48em; font-weight: bold; margin-bottom: 4px; }
 .workspace .page { padding: 20px 24px; }
 .workspace .status { background: @gy_header; color: @gy_quiet; padding: 8px 18px; }
@@ -7,16 +7,16 @@
   background: @gy_control; color: @gy_ink; border: 1px solid @gy_outline; border-radius: 8px;
   padding: 6px 12px; box-shadow: none; text-shadow: none;
 }
-.workspace .card { padding: 14px; }
+.workspace .card { padding: 12px 16px; background: @gy_surface; border-color: @gy_divider; }
 .workspace button:hover, .workspace row:hover { background: @gy_hover; }
 .workspace button:checked, .workspace row:selected {
   background: @gy_accent; color: @gy_on_accent;
 }
 .workspace list { background: @gy_surface; color: @gy_ink; }
 .workspace row { padding: 10px 16px; }
-.workspace stacksidebar { min-width: 168px; background: @gy_surface; }
-.workspace stacksidebar row { margin: 3px 8px; padding: 12px; border-radius: 7px; }
-.workspace stacksidebar row:selected { background: @gy_hover; color: @gy_ink; box-shadow: inset 3px 0 @gy_accent; }
+.workspace stacksidebar { min-width: 192px; background: @gy_header; }
+.workspace stacksidebar row { margin: 2px 8px; padding: 10px 12px; border-radius: 7px; }
+.workspace stacksidebar row:selected { background: alpha(@gy_accent, 0.13); color: @gy_ink; box-shadow: inset 3px 0 @gy_accent; }
 .workspace textview, .workspace textview text { background: @gy_canvas; color: @gy_ink; caret-color: @gy_accent; }
 .workspace textview text selection { background: @gy_accent; color: @gy_on_accent; }
 .workspace .muted { color: @gy_quiet; }
@@ -44,3 +44,25 @@
 .workspace .log-view {
   border: 1px solid @gy_outline; border-radius: 8px; padding: 8px;
 }
+.workspace stacksidebar list { background: transparent; }
+.workspace button.primary, .workspace .install button {
+  background: @gy_accent; color: @gy_on_accent; border-color: transparent; font-weight: 600;
+}
+.workspace button.primary:hover, .workspace .install button:hover { background: mix(@gy_accent, @gy_ink, 0.12); }
+.workspace .chart { color: @gy_accent; background: @gy_surface; border: 1px solid @gy_divider; border-radius: 8px; }
+.workspace .places { background: @gy_header; padding: 12px 8px; min-width: 144px; }
+.workspace .places button { background: transparent; border-color: transparent; padding: 8px; }
+.workspace .places button:hover { background: @gy_hover; }
+.workspace .places button:checked { color: @gy_ink; background: alpha(@gy_accent, 0.13); box-shadow: inset 3px 0 @gy_accent; }
+.workspace .places searchentry { margin: 0 0 8px; }
+.workspace .catalog flowboxchild { padding: 4px; }
+.workspace .catalog .card { padding: 12px; }
+.workspace .catalog .card:hover { border-color: @gy_outline; }
+.workspace .category { padding: 4px 8px; }
+.workspace .app-mark { padding: 6px; border-radius: 10px; color: white; }
+.workspace .app-mark.blue { background: linear-gradient(160deg, #519be0, #304997); }
+.workspace .app-mark.green { background: linear-gradient(160deg, #359f89, #12675e); }
+.workspace .app-mark.amber { background: linear-gradient(160deg, #e6924a, #a84629); }
+.workspace .app-mark.rose { background: linear-gradient(160deg, #ce5884, #80284a); }
+.workspace .catalog .card button { padding: 4px 8px; }
+.workspace entry:focus-within, .workspace searchentry:focus-within { border-color: @gy_accent; }

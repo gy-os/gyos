@@ -237,7 +237,7 @@ fn personal(win: &Window, stack: &gtk::Stack, prefs: &gio::Settings) {
             }
         });
         sample.append(&dot);
-        sample.append(&gtk::Label::new(Some(name)));
+        b.set_tooltip_text(Some(name));
         b.set_child(Some(&sample));
     }
     let scenes = section(&body, "Desktop background");
@@ -631,11 +631,14 @@ pub fn build(win: &Window, root: &gtk::Box, prefs: &gio::Settings, initial_page:
     let stack = gtk::Stack::new();
     stack.set_transition_type(gtk::StackTransitionType::Crossfade);
     stack.set_transition_duration(160);
-    let nav = gtk::StackSidebar::new();
-    nav.set_stack(&stack);
-    layout.append(&nav);
+    let nav = gtk::Box::new(gtk::Orientation::Vertical, 3);
+    nav.add_css_class("places");
+    let sidebar = gtk::ScrolledWindow::builder().child(&nav)
+        .hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_width(true).build();
+    layout.append(&sidebar);
     layout.append(&stack);
 
+    super::network::build(&stack);
     personal(win, &stack, prefs);
     display_page(&stack);
     sound_page(&stack);
@@ -773,11 +776,43 @@ pub fn build(win: &Window, root: &gtk::Box, prefs: &gio::Settings, initial_page:
         card(&about, k).append(&gtk::Label::new(Some(v.trim())));
     }
 
+    stack.set_visible_child_name("system");
     if let Some(target) = initial_page
         && stack.child_by_name(target).is_some()
     {
         stack.set_visible_child_name(target);
     }
+    let search = gtk::SearchEntry::builder().placeholder_text("Find a setting").build();
+    nav.append(&search);
+    let mut group: Option<gtk::ToggleButton> = None;
+    let mut links = Vec::new();
+    for (id, icon) in [
+        ("system","computer-symbolic"), ("network","network-wireless-symbolic"),
+        ("display","video-display-symbolic"), ("sound","audio-volume-high-symbolic"),
+        ("devices","input-keyboard-symbolic"), ("personal","preferences-desktop-wallpaper-symbolic"),
+        ("desktop","view-grid-symbolic"), ("apps","application-x-executable-symbolic"),
+        ("access","preferences-desktop-accessibility-symbolic"), ("about","help-about-symbolic"),
+    ] {
+        let Some(child) = stack.child_by_name(id) else { continue };
+        let title = stack.page(&child).title().unwrap_or_default();
+        let link = gtk::ToggleButton::new();
+        link.set_group(group.as_ref());
+        if group.is_none() {group=Some(link.clone());}
+        let line = row();
+        line.append(&gtk::Image::from_icon_name(icon));
+        line.append(&gtk::Label::builder().label(title.as_str()).xalign(0.).hexpand(true).build());
+        link.set_child(Some(&line));
+        link.set_active(stack.visible_child_name().as_deref()==Some(id));
+        let target = stack.clone();
+        link.connect_toggled(move |b| if b.is_active(){target.set_visible_child_name(id)});
+        nav.append(&link);
+        let terms = if id=="network" { "dns adapter ethernet gateway wi-fi ip dhcp" } else { "" };
+        links.push((link,format!("{title} {terms}").to_lowercase()));
+    }
+    search.connect_search_changed(move |s| {
+        let needle=s.text().trim().to_lowercase();
+        for (link,terms) in &links {link.set_visible(terms.contains(&needle));}
+    });
 }
 
 #[cfg(test)]

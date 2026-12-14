@@ -154,7 +154,7 @@ pub fn parse_pactl_sink_inputs(raw: &str) -> Vec<SinkInput> {
     out
 }
 
-pub fn build_mixer(app: &gtk::Application, margin: i32) -> gtk::ApplicationWindow {
+pub fn build_mixer(app: &gtk::Application, margin: i32, prefs: &gtk::gio::Settings) -> gtk::ApplicationWindow {
     let win = gtk::ApplicationWindow::builder()
         .application(app)
         .decorated(false)
@@ -175,7 +175,7 @@ pub fn build_mixer(app: &gtk::Application, margin: i32) -> gtk::ApplicationWindo
 
     let body = gtk::Box::new(gtk::Orientation::Vertical, 12);
     body.add_css_class("panel");
-    win.set_child(Some(&body));
+    win.set_child(Some(&gyos_shell::wallpaper::glass(&body, prefs)));
 
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let title = gtk::Label::builder()

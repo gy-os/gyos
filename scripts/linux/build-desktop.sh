@@ -46,7 +46,7 @@ Architecture: amd64
 Maintainer: GYos contributors
 Section: metapackages
 Priority: optional
-Depends: gyos-shell (= $version), labwc, greetd, thunar, thunar-archive-plugin, gvfs, xfce4-terminal, mousepad, pavucontrol, pulseaudio-utils, wlr-randr, swaylock, sway-notification-center, pipewire, pipewire-pulse, wireplumber, wl-clipboard, slurp, flatpak, xdg-desktop-portal, xdg-desktop-portal-gtk, mate-polkit, polkitd, pkexec, xdg-user-dirs, usbutils, pciutils, nftables, zram-tools
+Depends: gyos-shell (= $version), labwc, greetd, thunar, thunar-archive-plugin, gvfs, xfce4-terminal, mousepad, pavucontrol, pulseaudio-utils, wlr-randr, swaylock, sway-notification-center, pipewire, pipewire-pulse, wireplumber, wl-clipboard, slurp, flatpak, xdg-desktop-portal, xdg-desktop-portal-gtk, mate-polkit, polkitd, pkexec, xdg-user-dirs, usbutils, pciutils, nftables, zram-tools, iproute2, systemd-resolved, iwd, iwgtk
 Description: GYos desktop configuration, policies, themes, and APT keyring
  Permanent system defaults, labwc configuration, dark theme, polkit rules,
  and GYos APT repository keyring/sources for GYos installations.

@@ -3,6 +3,7 @@ const tasks: Record<string, [string, string, ...string[]]> = {
   "doctor": ["Inspect Windows and Debian WSL","doctor"],
   "setup": ["Check host dependencies (-Install to install)","setup"],
   "check": ["Run Rust and package checks","check"],
+  "preview": ["Preview native GTK windows in WSLg","preview"],
   "build": ["Build signed Dev packages locally","dev-update"],
   "dev": ["Build and serve the Dev feed","dev-update","-Serve"],
   "update": ["Build a Stable patch locally (-Publish to push the feed)","update"],

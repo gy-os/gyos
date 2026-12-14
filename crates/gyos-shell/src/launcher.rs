@@ -244,7 +244,7 @@ impl Launcher {
         let window = gtk::ApplicationWindow::builder()
             .application(app)
             .decorated(false)
-            .default_width(560)
+            .default_width(612)
             .default_height(540)
             .visible(false)
             .build();
@@ -254,6 +254,7 @@ impl Launcher {
         window.add_css_class("panel-window");
         window.set_keyboard_mode(KeyboardMode::OnDemand);
         window.set_anchor(Edge::Bottom, true);
+        window.set_exclusive_zone(-1);
         window.set_margin(Edge::Bottom, bottom_margin);
 
         let sync_align = |win: &gtk::ApplicationWindow, p: &gio::Settings| {
@@ -271,13 +272,62 @@ impl Launcher {
             });
         }
 
+        Self::content(window,prefs)
+    }
+
+    fn content(window: gtk::ApplicationWindow,prefs: &gio::Settings) -> Self {
         let box_ = gtk::Box::new(gtk::Orientation::Vertical, 10);
         box_.add_css_class("launcher");
-        window.set_child(Some(&box_));
+        window.set_child(Some(&gyos_shell::wallpaper::glass(&box_, prefs)));
 
         let search = gtk::SearchEntry::new();
         search.set_placeholder_text(Some("Search applications..."));
         box_.append(&search);
+
+        let pinned = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        let heading = gtk::Label::builder().label("Pinned").xalign(0.).build();
+        heading.add_css_class("section");
+        pinned.append(&heading);
+        let grid = gtk::Grid::builder().column_homogeneous(true).column_spacing(4).build();
+        pinned.append(&grid);
+        box_.append(&pinned);
+        let update_pins = {
+            let grid = grid.downgrade();
+            let weak = window.downgrade();
+            move |prefs: &gio::Settings, _: &str| {
+                let Some(grid) = grid.upgrade() else { return };
+                while let Some(tile) = grid.first_child() { grid.remove(&tile); }
+                for (i, info) in prefs.strv("pinned-apps").iter()
+                    .filter_map(|id| gio::DesktopAppInfo::new(id))
+                    .take(12).enumerate() {
+                    let tile = gtk::Button::new();
+                    tile.add_css_class("pin");
+                    tile.set_tooltip_text(Some(&info.display_name()));
+                    let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
+                    let icon = info.icon().map(|g| gtk::Image::from_gicon(&g))
+                        .unwrap_or_else(|| gtk::Image::from_icon_name("application-x-executable"));
+                    icon.set_pixel_size(40);
+                    content.append(&icon);
+                    let name = match info.id().as_deref() {
+                        Some("org.gyos.browser.desktop") => "Files".to_owned(),
+                        Some("org.gyos.monitor.desktop") => "Monitor".to_owned(),
+                        Some("org.gyos.editor.desktop") => "Editor".to_owned(),
+                        _ => info.display_name().to_string(),
+                    };
+                    content.append(&gtk::Label::builder().label(name)
+                        .ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(10).build());
+                    tile.set_child(Some(&content));
+                    let w = weak.clone();
+                    tile.connect_clicked(move |b| {
+                        if info.launch(&[], Some(&b.display().app_launch_context())).is_ok()
+                            && let Some(win) = w.upgrade() { win.hide(); }
+                    });
+                    grid.attach(&tile, i as i32 % 6, i as i32 / 6, 1, 1);
+                }
+            }
+        };
+        update_pins(prefs, "");
+        prefs.connect_changed(Some("pinned-apps"), update_pins);
 
         let active_category = Rc::new(RefCell::new(String::from("All")));
         let cat_bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
@@ -309,6 +359,7 @@ impl Launcher {
                 }
                 let q = search.text().trim().to_ascii_lowercase();
                 let cat = active_category.borrow().clone();
+                pinned.set_visible(q.is_empty() && cat == "All" && grid.first_child().is_some());
                 let mut apps: Vec<gio::DesktopAppInfo> = gio::AppInfo::all()
                     .into_iter()
                     .filter_map(|app| app.downcast::<gio::DesktopAppInfo>().ok())
@@ -569,4 +620,29 @@ impl Launcher {
             self.search.grab_focus();
         }
     }
+}
+
+#[test]
+#[ignore = "Visible GTK session with isolated GSettings and compiled schemas"]
+fn preview_start() {
+    gtk::init().unwrap();
+    let app = gtk::Application::builder().application_id("org.gyos.StartPreview")
+        .flags(gio::ApplicationFlags::NON_UNIQUE).build();
+    app.register(gio::Cancellable::NONE).unwrap();
+    let prefs=gio::Settings::new("org.gyos.Desktop");
+    let win=gtk::ApplicationWindow::builder().application(&app).title("GYos Start")
+        .default_width(612).default_height(540).build();
+    gyos_shell::install(&win,&prefs,include_str!("shell.css"),false);
+    let menu=Launcher::content(win.clone(),&prefs);
+    win.child().unwrap().set_can_target(false);
+    menu.toggle();
+    let ctx=glib::MainContext::default();
+    ctx.block_on(glib::timeout_future(std::time::Duration::from_secs(2)));
+    let root=win.child().unwrap();
+    let paintable=gtk::WidgetPaintable::new(Some(&root));
+    let snapshot=gtk::Snapshot::new();
+    paintable.snapshot(&snapshot,root.width() as f64,root.height() as f64);
+    let texture=win.renderer().unwrap().render_texture(&snapshot.to_node().unwrap(),None);
+    texture.save_to_png(format!("{}/start.png",std::env::var("GYOS_PREVIEW").unwrap())).unwrap();
+    win.close();
 }

@@ -11,9 +11,9 @@ use std::{cell::OnceCell, process::Command, process::ExitCode, rc::Rc};
 
 fn bar_height(prefs: &gio::Settings) -> i32 {
     match prefs.string("taskbar-size").as_str() {
-        "compact" => 42,
-        "large" => 56,
-        _ => 48,
+        "compact" => 50,
+        "large" => 66,
+        _ => 58,
     }
 }
 
@@ -150,13 +150,14 @@ fn desktop(app: &gtk::Application) -> Result<center::Panels, Box<dyn std::error:
         panel.set_anchor(edge, true);
     }
     panel.auto_exclusive_zone_enable();
+    panel.add_css_class("panel-window");
     gyos_shell::install(&panel, &preferences, include_str!("shell.css"), true);
 
     let bar = gtk::CenterBox::new();
     bar.add_css_class("taskbar");
 
     let start_icon = gtk::Image::from_icon_name("org.gyos.logo");
-    start_icon.set_pixel_size(22);
+    start_icon.set_pixel_size(28);
     let start = gtk::Button::builder()
         .child(&start_icon)
         .tooltip_text("Open Start (Super)")
@@ -178,6 +179,10 @@ fn desktop(app: &gtk::Application) -> Result<center::Panels, Box<dyn std::error:
     center_group.append(&task_scroll);
 
     let right_group = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+    for group in [&center_group, &right_group] {
+        group.add_css_class("dock");
+        group.set_valign(gtk::Align::Center);
+    }
 
     let sync_align = {
         let bar = bar.clone();

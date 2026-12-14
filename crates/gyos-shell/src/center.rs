@@ -36,10 +36,10 @@ impl Panels {
 
         crate::desktop::bind_desktop(app, prefs);
 
-        let volume = crate::audio::build_mixer(app, margin);
-        let (controls, body) = popup(app, "Quick settings", margin);
+        let volume = crate::audio::build_mixer(app, margin, prefs);
+        let (controls, body) = popup(app, "Quick settings", margin, prefs);
         settings(&controls, &body, prefs);
-        let (calendar, body) = popup(app, "Calendar", margin);
+        let (calendar, body) = popup(app, "Calendar", margin, prefs);
         let dates = gtk::Calendar::new();
         body.append(&dates);
         calendar.connect_show(move |_| {
@@ -58,6 +58,16 @@ impl Panels {
             calendar,
             clock,
         };
+        let network = gtk::Button::builder()
+            .icon_name("network-wired-symbolic")
+            .tooltip_text("Network & internet")
+            .build();
+        let menus = panels.clone();
+        network.connect_clicked(move |_| {
+            menus.toggle("network");
+            let _ = Command::new("gyos-apps").args(["settings","network"]).spawn();
+        });
+        bar.append(&network);
         for (icon, tip, action) in [
             (
                 "audio-volume-high-symbolic",
@@ -144,7 +154,7 @@ fn notifications(flag: &str) {
     }
 }
 
-fn popup(app: &gtk::Application, title: &str, margin: i32) -> (gtk::ApplicationWindow, gtk::Box) {
+fn popup(app: &gtk::Application, title: &str, margin: i32, prefs: &gio::Settings) -> (gtk::ApplicationWindow, gtk::Box) {
     let window = gtk::ApplicationWindow::builder()
         .application(app)
         .decorated(false)
@@ -164,7 +174,7 @@ fn popup(app: &gtk::Application, title: &str, margin: i32) -> (gtk::ApplicationW
     window.set_keyboard_mode(KeyboardMode::Exclusive);
     let body = gtk::Box::new(gtk::Orientation::Vertical, 12);
     body.add_css_class("panel");
-    window.set_child(Some(&body));
+    window.set_child(Some(&gyos_shell::wallpaper::glass(&body, prefs)));
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let label = gtk::Label::builder()
         .label(title)
@@ -236,7 +246,21 @@ fn settings(window: &gtk::ApplicationWindow, body: &gtk::Box, prefs: &gio::Setti
     let audio = gtk::Label::builder().xalign(0.).build();
     let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     let dnd = gtk::Button::with_label("Do not disturb");
-    body.append(&network);
+    let adapter = gtk::Button::new();
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    line.append(&gtk::Image::from_icon_name("network-wired-symbolic"));
+    network.set_selectable(false);
+    network.set_hexpand(true);
+    line.append(&network);
+    line.append(&gtk::Image::from_icon_name("go-next-symbolic"));
+    adapter.set_child(Some(&line));
+    adapter.set_tooltip_text(Some("Network & internet"));
+    let weak = window.downgrade();
+    adapter.connect_clicked(move |_| {
+        if Command::new("gyos-apps").args(["settings", "network"]).spawn().is_ok()
+            && let Some(win) = weak.upgrade() { win.hide(); }
+    });
+    body.append(&adapter);
     body.append(&audio);
     body.append(&buttons);
     body.append(&dnd);

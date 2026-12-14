@@ -13,3 +13,7 @@ tooltip { background: @gy_surface; color: @gy_ink; }
 popover > contents { background: @gy_surface; color: @gy_ink; border-color: @gy_outline; }
 .panel .heading, .workspace .title { font-size: 1.18em; font-weight: bold; }
 button:disabled { opacity: 0.65; }
+button image { margin: 0; padding: 0; }
+button:active { transition-duration: 65ms; }
+button, .card, row { transition: background-color 140ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out, transform 120ms ease-out; }
+button:active:not(:disabled) { transform: scale(0.97); }

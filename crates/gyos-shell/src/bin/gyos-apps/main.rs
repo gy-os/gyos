@@ -1,10 +1,13 @@
 mod documents;
 mod files;
 mod monitor;
+mod network;
 mod pkg;
 mod settings;
 mod software;
 mod updates;
+#[cfg(test)]
+mod preview;
 
 use gtk::{gio, glib, prelude::*};
 use std::path::{Path, PathBuf};
@@ -17,7 +20,7 @@ fn main() -> glib::ExitCode {
     let file = args.next().map(PathBuf::from);
     let title = match mode.as_str() {
         "settings" => "Settings",
-        "files" => "Files",
+        "files" => "GYos Files",
         "editor" => "Text Editor",
         "photos" => "Image Viewer",
         "monitor" => "System Monitor",
@@ -29,7 +32,7 @@ fn main() -> glib::ExitCode {
         }
     };
     let app = gtk::Application::builder()
-        .application_id(format!("org.gyos.{mode}"))
+        .application_id(format!("org.gyos.{}", if mode=="files" {"browser"} else {&mode}))
         .flags(gio::ApplicationFlags::NON_UNIQUE)
         .build();
     app.connect_activate(move |app| {
@@ -39,7 +42,7 @@ fn main() -> glib::ExitCode {
             .icon_name(format!("org.gyos.{mode}"))
             .default_width(match mode.as_str() {
                 "software" => 900,
-                "settings" => 860,
+                "settings" => 940,
                 "updates" => 820,
                 _ => 800,
             })

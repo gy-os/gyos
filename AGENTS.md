@@ -30,6 +30,9 @@ Antworte standardmäßig knapp. Behalte technische Details und wichtige Einschr�
 
 ## Desktop interaction
 
+- Use the Ant Design skill's theme, spacing and accessibility guidance for native GTK components. Reference the FlowOS screenshots for proportion and visual hierarchy. Keep GYos artwork original, center icons, use restrained transitions and honor reduced motion and high contrast.
+- Use `bun run preview` to inspect visible GTK windows in WSLg. It captures the widget content in `.artifacts/preview`. This does not exercise compositor positioning or real network changes.
+- Preserve systemd-networkd and systemd-resolved on installed systems. Keep network changes opt-in and limited to the chosen adapter. Wi-Fi uses iwd and iwgtk.
 - Use Windows as the interaction reference for the GYos desktop. Keep the Start menu and taskbar at the bottom, make running and active windows easy to identify, and use familiar window switching, minimizing, snapping, and keyboard shortcuts.
 - Give GYos its own visual identity, including its palette, spacing, icons, and artwork. Translate familiar interactions to native Wayland and GTK APIs.
 - Write new user-facing desktop text, application messages, and project documentation in English.

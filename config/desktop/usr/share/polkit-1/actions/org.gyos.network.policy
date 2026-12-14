@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <vendor>GYos</vendor>
+  <action id="org.gyos.network.configure">
+    <description>Configure network connections</description>
+    <message>Authentication is required to change system network settings.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/gyos-network</annotate>
+  </action>
+</policyconfig>

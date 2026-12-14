@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GYos Files
+Comment=Browse local files and folders
+Icon=org.gyos.files
+Exec=gyos-apps files
+Categories=System;FileManager;
+Keywords=files;folders;explorer;directories;
+Terminal=false

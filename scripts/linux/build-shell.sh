@@ -30,6 +30,7 @@ umask 022
 mkdir -p "$staging/root/DEBIAN"
 install -Dm755 "$CARGO_TARGET_DIR/release/gyos-shell" "$staging/root/usr/bin/gyos-shell"
 install -Dm755 "$CARGO_TARGET_DIR/release/gyos-apps" "$staging/root/usr/bin/gyos-apps"
+install -Dm755 "$CARGO_TARGET_DIR/release/gyos-network" "$staging/root/usr/libexec/gyos-network"
 install -Dm755 "$CARGO_TARGET_DIR/release/gyos-greeter-ui" "$staging/root/usr/bin/gyos-greeter-ui"
 install -Dm644 -t "$staging/root/usr/share/icons/hicolor/scalable/apps" crates/gyos-shell/data/*.svg
 install -Dm644 -t "$staging/root/usr/share/applications" crates/gyos-shell/data/*.desktop

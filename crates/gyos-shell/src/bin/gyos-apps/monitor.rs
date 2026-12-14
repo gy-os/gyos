@@ -47,7 +47,9 @@ fn report(body: &gtk::Box) -> gtk::Label {
         .build();
     text.add_css_class("monospace");
     text.add_css_class("card");
-    body.append(&text);
+    let scroll = gtk::ScrolledWindow::builder().child(&text)
+        .vscrollbar_policy(gtk::PolicyType::Never).hexpand(true).build();
+    body.append(&scroll);
     text
 }
 fn format_health_report(
@@ -118,6 +120,50 @@ fn collect_health_report() -> String {
     )
 }
 
+fn history(body: &gtk::Box) -> impl Fn(f64) + use<> {
+    let chart = gtk::DrawingArea::builder().content_height(112).hexpand(true).build();
+    chart.add_css_class("chart");
+    chart.set_tooltip_text(Some("Last 30 samples · 2 seconds per sample"));
+    let values = std::rc::Rc::new(std::cell::RefCell::new(std::collections::VecDeque::<f64>::new()));
+    let data = values.clone();
+    chart.set_draw_func(move |area, cr, w, h| {
+        let (w,h) = (w as f64, h as f64);
+        let c = area.style_context().color();
+        let color = |a| cr.set_source_rgba(c.red().into(),c.green().into(),c.blue().into(),a);
+        color(0.13);
+        cr.set_line_width(1.);
+        for i in 1..10 {
+            let x = w * i as f64 / 10.;
+            cr.move_to(x,0.); cr.line_to(x,h);
+        }
+        for i in 1..4 {
+            let y = h * i as f64 / 4.;
+            cr.move_to(0.,y); cr.line_to(w,y);
+        }
+        let _ = cr.stroke();
+        let data = data.borrow();
+        if data.is_empty() {return;}
+        let left = w * (30-data.len()) as f64 / 30.;
+        cr.move_to(left, h * (1.-data[0]));
+        for (i,v) in data.iter().enumerate() {
+            cr.line_to(left + (i+1) as f64*w/30., h*(1.-v));
+        }
+        color(1.);
+        cr.set_line_width(2.);
+        let _ = cr.stroke_preserve();
+        cr.line_to(w,h); cr.line_to(left,h); cr.close_path();
+        color(0.18);
+        let _ = cr.fill();
+    });
+    body.append(&chart);
+    move |sample| {
+        let mut values = values.borrow_mut();
+        if values.len()==30 { values.pop_front(); }
+        values.push_back(sample);
+        chart.queue_draw();
+    }
+}
+
 pub fn build(root: &gtk::Box) {
     toolbar(root, "System Monitor");
     let layout = row();
@@ -135,10 +181,12 @@ pub fn build(root: &gtk::Box) {
     perf.append(&cpu_label);
     let cpu_bar = gtk::ProgressBar::new();
     perf.append(&cpu_bar);
+    let cpu_graph = history(&perf);
     let memory_label = label("Memory");
     perf.append(&memory_label);
     let memory_bar = gtk::ProgressBar::new();
     perf.append(&memory_bar);
+    let memory_graph = history(&perf);
     let processes = page(&stack, "processes", "Processes");
     processes.append(&label("Sorted by resident memory (KiB)"));
     let list = report(&processes);
@@ -147,7 +195,7 @@ pub fn build(root: &gtk::Box) {
     let disks = report(&devices);
     let health_page = page(&stack, "health", "System Health");
     let health_actions = row();
-    let health_note = label("Boot timing, zRAM, firewall, sysctl hardening, and audio   ·   Read only");
+    let health_note = wrapped_label("Boot timing, zRAM, firewall, sysctl hardening, and audio   ·   Read only");
     health_actions.append(&health_note);
     health_page.append(&health_actions);
     let health_text = report(&health_page);
@@ -201,6 +249,7 @@ pub fn build(root: &gtk::Box) {
                             let pct = dt.saturating_sub(idle.saturating_sub(unused)) as f64
                                 / dt.max(1) as f64;
                             cpu_bar.set_fraction(pct);
+                            cpu_graph(pct);
                             cpu_label.set_label(&format!("Processor   ·   {:.0}%", pct * 100.));
                         }
                         previous = Some((total, idle));
@@ -212,6 +261,7 @@ pub fn build(root: &gtk::Box) {
                             total / 1024
                         ));
                         memory_bar.set_fraction(used as f64 / total.max(1) as f64);
+                        memory_graph(memory_bar.fraction());
                     }
                 }
             }

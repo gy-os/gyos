@@ -1,12 +1,14 @@
 # GYos
 
-GYos is a Debian-based Linux system with its own desktop environment. Version **1.2.1** fixes desktop/compositor rendering when VMware 3D acceleration (`vmwgfx`) is enabled (routing `labwc` through Pixman and GTK4 apps/greeter through Cairo, imported into `systemd --user` and D-Bus activation), adds the user-friendly `gyos` CLI (`gyos keyboard de`, `gyos shell`, `gyos update`, `gyos channel`, `gyos install`, `gyos display`, `gyos logs`, `gyos info`), and adds an interactive Keyboard layout selector in **Settings -> Taskbar & Desktop**. It builds on **1.2.0** direct in-OS updates via the GPG-signed Debian APT repository on GitHub Pages (`https://gy-os.github.io/gyos/`). Source code and package feeds live at [github.com/gy-os/gyos](https://github.com/gy-os/gyos).
+**GYos 1.3.0** is available through the signed Stable feed. Open **Software Updater → Check for updates → Update GYos** on 1.2.2, then save your work and restart. Open **Settings → Network & internet** to configure your adapter. See [the desktop guide](docs/desktop.md) for Wi-Fi, manual IPv4, DNS, Start and appearance.
+
+GYos is a Debian-based Linux system with its own desktop environment. Version **1.2.1** fixed desktop/compositor rendering when VMware 3D acceleration (`vmwgfx`) is enabled (routing `labwc` through Pixman and GTK4 apps/greeter through Cairo, imported into `systemd --user` and D-Bus activation), adds the user-friendly `gyos` CLI (`gyos keyboard de`, `gyos shell`, `gyos update`, `gyos channel`, `gyos install`, `gyos display`, `gyos logs`, `gyos info`), and adds an interactive Keyboard layout selector in **Settings -> Taskbar & Desktop**. It builds on **1.2.0** direct in-OS updates via the GPG-signed Debian APT repository on GitHub Pages (`https://gy-os.github.io/gyos/`). Source code and package feeds live at [github.com/gy-os/gyos](https://github.com/gy-os/gyos).
 
 Open Start or click **Install GYos** on the live desktop to install GYos onto a disk. Use **Software** to browse, install, remove, and inspect APT and Flatpak packages and sources, and **Software Updater** to review security and system updates before installing them via `pkexec`. [Software and updates](docs/software.md) · [Installation guide](docs/installation.md) · [Personalization guide](docs/desktop.md#personalization)
 
 ## Update an installed system
 
-**1.2.2** ships through the signed Stable feed. On 1.2.1 open **Software Updater → Check for updates → Install updates**, then restart after saving your work. The separate **Update GYos** button in 1.2.1 uses an invalid APT option. See [the upgrade instructions](docs/software.md#upgrading-from-121).
+On 1.2.1 open **Software Updater → Check for updates → Install updates**, then restart after saving your work. The separate **Update GYos** button in 1.2.1 uses an invalid APT option. See [the upgrade instructions](docs/software.md#upgrading-from-121).
 
 ## Windows development commands
 
@@ -16,6 +18,7 @@ Run `bun run help` in the workspace. Bun forwards arguments and streams PowerShe
 | --- | --- |
 | `bun run doctor` | Check Windows and Debian WSL prerequisites |
 | `bun run check` | Run Rust and package helper checks without a VM |
+| `bun run preview` | Display GTK previews in WSLg and capture PNGs in `.artifacts/preview` |
 | `bun run build` | Build local Dev packages. The legacy `build.ps1` builds an ISO |
 | `bun run dev` | Build Dev packages and serve the local repository on port 8088 |
 | `bun run update -DryRun` | Preview the next Stable patch version |

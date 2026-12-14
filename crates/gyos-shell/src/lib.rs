@@ -9,7 +9,8 @@ pub const STYLE_KEYS: &[&str] = &[
     "large-text",
     "reduce-motion",
 ];
-pub const ACCENTS: [(&str, &str, &str, &str); 8] = [
+pub const ACCENTS: [(&str, &str, &str, &str); 9] = [
+    ("Rose", "rose", "#ff8ba9", "#b61e4e"),
     ("Mono", "mono", "#ededed", "#18181b"),
     ("Blue", "blue", "#60a5fa", "#005cc5"),
     ("Emerald", "emerald", "#5eead4", "#00684f"),
@@ -31,11 +32,11 @@ fn dark_mode(mode: &str, system: &str) -> bool {
 fn palette(dark: bool, contrast: bool, accent: &str) -> String {
     let colors = match (dark, contrast) {
         (true, false) => [
-            "#0a0a0a", "#0a0a0a", "#111111", "#0f0f0f", "#171717", "#242424", "#fafafa", "#a1a1aa",
-            "#27272a", "#262626",
+            "#11131b", "#10121a", "#181b24", "#14161e", "#212530", "#2b303d", "#f4f5fa", "#b0b6c6",
+            "#383d49", "#292d39",
         ],
         (false, false) => [
-            "#fafafa", "#ffffff", "#ffffff", "#ffffff", "#f4f4f5", "#e4e4e7", "#09090b", "#52525b",
+            "#f4f5f8", "#fbfcff", "#ffffff", "#f7f8fb", "#ffffff", "#e9ebf1", "#191c26", "#545965",
             "#d4d4d8", "#e4e4e7",
         ],
         (true, true) => [
@@ -101,7 +102,7 @@ pub fn install(
             style.push_str(".workspace, .launcher, .taskbar, .panel {font-size: 120%;}");
         }
         if contrast {
-            style.push_str(".taskbar button, .panel button, .launcher row:selected, .workspace row:selected, .workspace .card {border:1px solid @gy_ink;}");
+            style.push_str(".launcher, .panel, .taskbar .dock {background: @gy_surface;} .taskbar button, .panel button, .launcher row:selected, .workspace row:selected, .workspace .card {border:1px solid @gy_ink;}");
         }
         if !animate {
             style.push_str("* { transition: none; animation: none; }");
