@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://gy-os.github.io/gyos
+Suites: trixie
+Components: main
+Signed-By: /usr/share/keyrings/gyos-archive-keyring.gpg

@@ -21,6 +21,9 @@ test -x /usr/bin/swaylock
 test -x /usr/bin/lsusb
 test -x /usr/bin/lspci
 test -r /usr/share/themes/GYos-Dark/openbox-3/themerc
+test -r /etc/apt/sources.list.d/gyos.sources
+test -r /usr/share/keyrings/gyos-archive-keyring.gpg
+dpkg-query -W gyos-desktop
 test -x /usr/bin/calamares
 test -r /etc/calamares/settings.conf
 test -r /etc/calamares/branding/gyos/branding.desc

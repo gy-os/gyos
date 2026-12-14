@@ -35,9 +35,16 @@ is_valid_deb_path() {
     printf '%s\n' "$1" | grep -Eq '^/[A-Za-z0-9/_.,+@ -]+$'
 }
 
+is_valid_channel_url() {
+    case "$1" in
+        *..*) return 1 ;;
+    esac
+    printf '%s\n' "$1" | grep -Eq '^https?://[A-Za-z0-9._:-]+(/[A-Za-z0-9._~/-]*)?$'
+}
+
 is_protected_pkg() {
     case "$1" in
-        gyos-shell|systemd|systemd-sysv|base-files|libc6|apt|dpkg|bash|dash|coreutils|\
+        gyos-shell|gyos-desktop|systemd|systemd-sysv|base-files|libc6|apt|dpkg|bash|dash|coreutils|\
         sudo|polkitd|pkexec|labwc|greetd|gtkgreet|network-manager|dbus|dbus-daemon|\
         grub-common|grub2-common|grub-pc-bin|grub-efi-amd64-bin|initramfs-tools|\
         libgtk-4-1|mate-polkit|flatpak|xdg-desktop-portal|xdg-desktop-portal-gtk|\
@@ -54,8 +61,27 @@ validate_command() {
     cmd=${1:-}
     shift || true
     case "$cmd" in
-        refresh|upgrade|flatpak-add-flathub)
+        refresh|upgrade|upgrade-gyos|flatpak-add-flathub)
             [ "$#" -eq 0 ] || { echo "Unexpected arguments for $cmd." >&2; return 2; }
+            ;;
+        set-channel)
+            if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+                echo 'Usage: set-channel <stable|dev|local> [url]' >&2
+                return 2
+            fi
+            case "$1" in
+                stable|dev)
+                    [ "$#" -eq 1 ] || { echo "Unexpected URL for channel $1." >&2; return 2; }
+                    ;;
+                local)
+                    [ "$#" -eq 2 ] || { echo 'Usage: set-channel local <http-or-https-url>' >&2; return 2; }
+                    is_valid_channel_url "$2" || { echo "Invalid channel URL: $2" >&2; return 2; }
+                    ;;
+                *)
+                    echo "Unsupported update channel: $1" >&2
+                    return 2
+                    ;;
+            esac
             ;;
         install)
             [ "$#" -eq 1 ] || { echo 'Usage: install <package>' >&2; return 2; }
@@ -127,11 +153,38 @@ case "$cmd" in
         apt-get remove -y -- "$1"
         ;;
     upgrade)
-        apt-get upgrade -y
+        apt-get upgrade -y --with-new-pkgs
         apt-get autoremove -y
         if [ -x /usr/bin/flatpak ] && [ -n "$(flatpak remotes --system --columns=name 2>/dev/null || true)" ]; then
             flatpak update --system -y --noninteractive
         fi
+        ;;
+    upgrade-gyos)
+        apt-get install -y --with-new-pkgs --no-install-recommends -- gyos-desktop gyos-shell
+        ;;
+    set-channel)
+        channel_name=$1
+        channel_suite=trixie
+        channel_uri='https://gy-os.github.io/gyos'
+        case "$channel_name" in
+            dev)
+                channel_suite=trixie-dev
+                ;;
+            local)
+                channel_suite=trixie-dev
+                channel_uri=$2
+                ;;
+        esac
+        mkdir -p /etc/apt/sources.list.d
+        cat > /etc/apt/sources.list.d/gyos.sources <<EOF
+Types: deb
+URIs: $channel_uri
+Suites: $channel_suite
+Components: main
+Signed-By: /usr/share/keyrings/gyos-archive-keyring.gpg
+EOF
+        chmod 0644 /etc/apt/sources.list.d/gyos.sources
+        apt-get -o APT::Update::Error-Mode=any update
         ;;
     flatpak-add-flathub)
         flatpak remote-add --if-not-exists --system flathub "$FLATHUB_URL"

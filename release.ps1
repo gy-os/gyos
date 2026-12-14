@@ -3,6 +3,7 @@ param(
     [ValidateSet('Prompt', 'Patch', 'Minor', 'Major', 'None')][string]$Bump = 'Prompt',
     [switch]$WslRoot,
     [switch]$SkipBuild,
+    [switch]$PublishRepo,
     [switch]$DryRun,
     [ValidateRange(60, 3600)][int]$TimeoutSeconds = 600
 )
@@ -121,3 +122,9 @@ if ($verified.result -ne 'pass' -or $verified.sha256 -cne $actualHash -or $verif
     throw 'The existing release verification does not match the ISO.'
 }
 Write-Host "Verified GYos release $directory"
+if ($PublishRepo) {
+    $paths = Get-GyosPaths
+    Write-Host "Publishing GYos $version packages to GitHub Pages APT repository..." -ForegroundColor Cyan
+    Invoke-GyosWsl @('bash', "$($paths.Project)/scripts/linux/build-repo.sh", '--suite', 'trixie', '--version', $version, $paths.Project, $paths.Cache)
+    & "$PSScriptRoot/scripts/Publish-Repo.ps1"
+}

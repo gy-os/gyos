@@ -59,7 +59,14 @@ pub struct UpgradablePkg {
     pub candidate_version: String,
     pub origin: String,
     pub is_security: bool,
+    pub is_gyos: bool,
     pub source: SourceKind,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UpdateChannelConfig {
+    pub channel: String,
+    pub uri: String,
 }
 
 pub struct CuratedSpec {
@@ -265,6 +272,69 @@ pub fn inspect_deb_file(path: &Path) -> Result<DebMetadata, String> {
     parse_deb_metadata(&String::from_utf8_lossy(&out.stdout))
 }
 
+pub fn is_valid_channel_url(url: &str) -> bool {
+    if !(url.starts_with("http://") || url.starts_with("https://")) || url.contains("..") {
+        return false;
+    }
+    let after_scheme = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .unwrap_or("");
+    let (host, path) = match after_scheme.split_once('/') {
+        Some((h, p)) => (h, p),
+        None => (after_scheme, ""),
+    };
+    !host.is_empty()
+        && host
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-'))
+        && path
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'~' | b'/' | b'-'))
+}
+
+pub fn parse_update_channel(content: &str) -> UpdateChannelConfig {
+    let mut uri = String::new();
+    let mut suite = String::new();
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if let Some(val) = trimmed.strip_prefix("URIs:") {
+            uri = val.trim().to_owned();
+        } else if let Some(val) = trimmed.strip_prefix("Suites:") {
+            suite = val.trim().to_owned();
+        }
+    }
+    let channel = if suite == "trixie-dev" {
+        if uri == "https://gy-os.github.io/gyos" || uri.is_empty() {
+            "dev"
+        } else {
+            "local"
+        }
+    } else if !uri.is_empty() && uri != "https://gy-os.github.io/gyos" {
+        "local"
+    } else {
+        "stable"
+    };
+    UpdateChannelConfig {
+        channel: channel.to_owned(),
+        uri: if uri.is_empty() {
+            "https://gy-os.github.io/gyos".to_owned()
+        } else {
+            uri
+        },
+    }
+}
+
+pub fn read_update_channel() -> UpdateChannelConfig {
+    match fs::read_to_string("/etc/apt/sources.list.d/gyos.sources") {
+        Ok(raw) => parse_update_channel(&raw),
+        Err(_) => UpdateChannelConfig {
+            channel: "stable".to_owned(),
+            uri: "https://gy-os.github.io/gyos".to_owned(),
+        },
+    }
+}
+
 pub fn is_valid_flatpak_id(id: &str) -> bool {
     let segments: Vec<&str> = id.split('.').collect();
     if segments.len() < 3 {
@@ -282,6 +352,7 @@ pub fn is_protected_package(name: &str) -> bool {
     matches!(
         name,
         "gyos-shell"
+            | "gyos-desktop"
             | "systemd"
             | "systemd-sysv"
             | "base-files"
@@ -819,7 +890,10 @@ pub fn parse_flatpak_search(raw: &str) -> Vec<CatalogEntry> {
 
 pub fn list_pending_updates() -> Vec<UpgradablePkg> {
     let mut updates = Vec::new();
-    if let Some(raw) = cmd_stdout("apt-get", &["-s", "-o", "Debug::NoLocking=true", "upgrade"]) {
+    if let Some(raw) = cmd_stdout(
+        "apt-get",
+        &["-s", "--with-new-pkgs", "-o", "Debug::NoLocking=true", "upgrade"],
+    ) {
         updates.extend(parse_apt_upgradable(&raw));
     }
     if !list_flatpak_remotes().is_empty()
@@ -844,6 +918,7 @@ pub fn list_pending_updates() -> Vec<UpgradablePkg> {
                 candidate_version: cols.get(1).map(|s| s.trim()).unwrap_or("update").to_owned(),
                 origin: cols.get(2).map(|s| s.trim()).unwrap_or("flatpak").to_owned(),
                 is_security: false,
+                is_gyos: false,
                 source: SourceKind::Flatpak,
             });
         }
@@ -883,10 +958,12 @@ pub fn parse_apt_upgradable(raw: &str) -> Vec<UpgradablePkg> {
             .copied()
             .collect::<Vec<_>>()
             .join(" ");
+        let pkg_name = name.trim().to_owned();
         let origin_lower = origin.to_ascii_lowercase();
         let is_security = origin_lower.contains("security");
+        let is_gyos = pkg_name.starts_with("gyos-") || origin.contains("GYos");
         out.push(UpgradablePkg {
-            name: name.trim().to_owned(),
+            name: pkg_name,
             current_version,
             candidate_version,
             origin: if origin.is_empty() {
@@ -895,6 +972,7 @@ pub fn parse_apt_upgradable(raw: &str) -> Vec<UpgradablePkg> {
                 origin
             },
             is_security,
+            is_gyos,
             source: SourceKind::Apt,
         });
     }
@@ -1001,18 +1079,47 @@ Enabled: yes
         let sim = "\
 Reading package lists...
 Building dependency tree...
+Inst gyos-shell [1.2.0] (1.2.1 GYos:trixie [amd64])
 Inst openssl [3.5.0-1] (3.5.1-1+deb13u1 Debian-Security:13/stable-security [amd64])
 Inst htop [3.3.0-5] (3.4.1-1 Debian:13.8/stable [amd64])
 Conf openssl (3.5.1-1+deb13u1 Debian-Security:13/stable-security [amd64])
 ";
         let updates = parse_apt_upgradable(sim);
-        assert_eq!(updates.len(), 2);
-        assert_eq!(updates[0].name, "openssl");
-        assert_eq!(updates[0].current_version, "3.5.0-1");
-        assert_eq!(updates[0].candidate_version, "3.5.1-1+deb13u1");
-        assert!(updates[0].is_security);
-        assert_eq!(updates[1].name, "htop");
-        assert!(!updates[1].is_security);
+        assert_eq!(updates.len(), 3);
+        assert_eq!(updates[0].name, "gyos-shell");
+        assert!(updates[0].is_gyos);
+        assert!(!updates[0].is_security);
+        assert_eq!(updates[1].name, "openssl");
+        assert_eq!(updates[1].current_version, "3.5.0-1");
+        assert_eq!(updates[1].candidate_version, "3.5.1-1+deb13u1");
+        assert!(updates[1].is_security);
+        assert!(!updates[1].is_gyos);
+        assert_eq!(updates[2].name, "htop");
+        assert!(!updates[2].is_security);
+    }
+
+    #[test]
+    fn parses_update_channels_and_validates_urls() {
+        assert!(is_valid_channel_url("http://10.0.2.2:8088"));
+        assert!(is_valid_channel_url("https://gy-os.github.io/gyos"));
+        assert!(!is_valid_channel_url("http://bad;rm -rf /"));
+        assert!(!is_valid_channel_url("ftp://example.com"));
+
+        let stable = parse_update_channel(
+            "Types: deb\nURIs: https://gy-os.github.io/gyos\nSuites: trixie\nComponents: main\n",
+        );
+        assert_eq!(stable.channel, "stable");
+
+        let dev = parse_update_channel(
+            "Types: deb\nURIs: https://gy-os.github.io/gyos\nSuites: trixie-dev\nComponents: main\n",
+        );
+        assert_eq!(dev.channel, "dev");
+
+        let local = parse_update_channel(
+            "Types: deb\nURIs: http://10.0.2.2:8088\nSuites: trixie-dev\nComponents: main\n",
+        );
+        assert_eq!(local.channel, "local");
+        assert_eq!(local.uri, "http://10.0.2.2:8088");
     }
 
     #[test]
