@@ -101,8 +101,27 @@ pub fn build(root: &gtk::Box) {
         page_box.append(&live_banner);
     }
 
-    let reboot_banner =
-        wrapped_label("A system restart is recommended to finish applying kernel or core updates.");
+    let reboot_banner = row();
+    reboot_banner.append(&wrapped_label("Save your work and restart to finish applying updates."));
+    let restart = gtk::Button::with_label("Restart now");
+    let restart_state = state.clone();
+    restart.connect_clicked(move |btn| {
+        if restart_state.borrow().busy {
+            return;
+        }
+        btn.set_sensitive(false);
+        let btn = btn.clone();
+        glib::spawn_future_local(async move {
+            let result = gio::spawn_blocking(|| {
+                std::process::Command::new("systemctl").arg("reboot").status()
+            }).await;
+            if !matches!(result, Ok(Ok(status)) if status.success()) {
+                btn.set_label("Restart failed. Retry");
+                btn.set_sensitive(true);
+            }
+        });
+    });
+    reboot_banner.append(&restart);
     reboot_banner.add_css_class("banner");
     reboot_banner.set_visible(reboot_required());
     page_box.append(&reboot_banner);
@@ -310,6 +329,7 @@ pub fn build(root: &gtk::Box) {
             let status_bar = status_bar.clone();
             let progress = progress.clone();
             let log_buf = log_buf.clone();
+            let install_btn = install_btn.clone();
             let apply_chan_btn = apply_chan_btn.clone();
             let refresh_view = refresh_view.clone();
             glib::spawn_future_local(async move {
@@ -332,8 +352,9 @@ pub fn build(root: &gtk::Box) {
                     Err(err) => {
                         let mut end = log_buf.end_iter();
                         log_buf.insert(&mut end, &err);
-                        let first = err.lines().last().unwrap_or(&err);
-                        status_bar.set_label(&format!("Error: {first}"));
+                        status_bar.set_label(&format!("Error: {}", pkg::error_summary(&err)));
+                        install_btn.set_sensitive(state.borrow().has_updates);
+                        return;
                     }
                 }
                 refresh_view();

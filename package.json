@@ -1,0 +1,21 @@
+{
+  "name": "gyos",
+  "private": true,
+  "scripts": {
+    "help": "bun scripts/gyos.ts help",
+    "doctor": "bun scripts/gyos.ts doctor",
+    "setup": "bun scripts/gyos.ts setup",
+    "check": "bun scripts/gyos.ts check",
+    "build": "bun scripts/gyos.ts build",
+    "dev": "bun scripts/gyos.ts dev",
+    "update": "bun scripts/gyos.ts update",
+    "publish": "bun scripts/gyos.ts publish",
+    "promote": "bun scripts/gyos.ts promote",
+    "iso": "bun scripts/gyos.ts iso",
+    "release": "bun scripts/gyos.ts release",
+    "run": "bun scripts/gyos.ts run",
+    "test:vm": "bun scripts/gyos.ts test:vm",
+    "test:vmware": "bun scripts/gyos.ts test:vmware",
+    "clean": "bun scripts/gyos.ts clean"
+  }
+}

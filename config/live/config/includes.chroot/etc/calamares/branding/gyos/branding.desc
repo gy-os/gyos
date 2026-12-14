@@ -9,10 +9,10 @@ windowPlacement: center
 strings:
     productName:         GYos
     shortProductName:    GYos
-    version:             1.2.1
-    shortVersion:        1.2.1
-    versionedName:       GYos 1.2.1
-    shortVersionedName:  GYos 1.2.1
+    version:             1.2.2
+    shortVersion:        1.2.2
+    versionedName:       GYos 1.2.2
+    shortVersionedName:  GYos 1.2.2
     bootloaderEntryName: GYos
 
 sidebar: widget

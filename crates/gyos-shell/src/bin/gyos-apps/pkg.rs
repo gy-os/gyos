@@ -979,6 +979,13 @@ pub fn parse_apt_upgradable(raw: &str) -> Vec<UpgradablePkg> {
     out
 }
 
+pub fn error_summary(output: &str) -> &str {
+    let mut lines = output.lines().map(str::trim).filter(|s| !s.is_empty());
+    lines.clone().find_map(|s| s.strip_prefix("E: "))
+        .or_else(|| lines.next_back())
+        .unwrap_or("Package operation failed.")
+}
+
 pub fn run_helper(args: &[&str]) -> Result<String, String> {
     let out = Command::new("pkexec")
         .arg(HELPER_PATH)
@@ -1011,6 +1018,13 @@ pub fn run_helper(args: &[&str]) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reports_the_apt_cause_before_generic_advice() {
+        assert_eq!(error_summary("Reading lists…\nE: Failed to fetch archive\nE: Try again\n"), "Failed to fetch archive");
+        assert_eq!(error_summary("Authentication cancelled.\n"), "Authentication cancelled.");
+        assert!(CURATED_APPS.iter().any(|app| app.package == "firefox-esr"));
+    }
 
     #[test]
     fn validates_apt_package_names() {

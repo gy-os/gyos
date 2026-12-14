@@ -7,7 +7,7 @@ param(
     [ValidateRange(60,3600)][int]$TimeoutSeconds = 600,
     [switch]$Tcg,
     [switch]$Enable3D,
-    [switch]$Gui
+    [switch]$Gui = $true
 )
 . "$PSScriptRoot/scripts/Gyos.ps1"
 $selected = Get-GyosIso $Iso

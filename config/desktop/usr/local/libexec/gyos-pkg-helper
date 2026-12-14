@@ -143,6 +143,11 @@ case "$cmd" in
         fi
         ;;
     install)
+        # Live images ship the offline catalog without Debian package indexes.
+        if ! apt-cache policy "$1" | grep -Eq '^[[:space:]]*Candidate: [0-9]' ||
+           ! find /var/lib/apt/lists -maxdepth 0 -mtime -1 -print | grep -q .; then
+            apt-get -o APT::Update::Error-Mode=any update
+        fi
         apt-get install -y --no-install-recommends -- "$1"
         ;;
     install-deb)
@@ -154,13 +159,12 @@ case "$cmd" in
         ;;
     upgrade)
         apt-get upgrade -y --with-new-pkgs
-        apt-get autoremove -y
         if [ -x /usr/bin/flatpak ] && [ -n "$(flatpak remotes --system --columns=name 2>/dev/null || true)" ]; then
             flatpak update --system -y --noninteractive
         fi
         ;;
     upgrade-gyos)
-        apt-get install -y --with-new-pkgs --no-install-recommends -- gyos-desktop gyos-shell
+        apt-get install -y --no-install-recommends -- gyos-desktop gyos-shell
         ;;
     set-channel)
         channel_name=$1

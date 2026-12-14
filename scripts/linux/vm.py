@@ -240,7 +240,7 @@ def smoke(args, firmware, accel, log_dir):
     with tempfile.TemporaryDirectory(prefix="gyos-qemu-", dir="/tmp") as temporary:
         state = Path(temporary)
         command = qemu_options(args.iso, firmware, accel, state) + [
-            "-display", "none", "-no-shutdown", "-qmp", f"unix:{state / 'qmp'},server=on,wait=off",
+            "-display", "none" if args.headless else "gtk", "-no-shutdown", "-qmp", f"unix:{state / 'qmp'},server=on,wait=off",
             "-chardev", f"socket,id=console,path={state / 'serial'},server=on,wait=on",
             "-serial", "chardev:console",
         ]
@@ -557,7 +557,7 @@ def run_install_firmware(args, firmware, accel, report_dir):
             cmd_stage1[-1] = f"if=pflash,unit=1,format=raw,file={escape_qemu_path(ovmf_vars)}"
         cmd_stage1 += [
             "-drive", f"format=qcow2,if=virtio,file={escape_qemu_path(disk)}",
-            "-display", "none", "-no-shutdown",
+            "-display", "none" if args.headless else "gtk", "-no-shutdown",
             "-qmp", f"unix:{sock_dir / 'qmp'},server=on,wait=off",
             "-chardev", f"socket,id=console,path={sock_dir / 'serial'},server=on,wait=on",
             "-serial", "chardev:console",
@@ -682,7 +682,7 @@ def run_install_firmware(args, firmware, accel, report_dir):
         for sock_name in ("qmp", "serial"):
             (sock_dir / sock_name).unlink(missing_ok=True)
         cmd_stage2 = qemu_installed_options(disk, firmware, accel, ovmf_vars) + [
-            "-display", "none", "-no-shutdown",
+            "-display", "none" if args.headless else "gtk", "-no-shutdown",
             "-qmp", f"unix:{sock_dir / 'qmp'},server=on,wait=off",
             "-chardev", f"socket,id=console,path={sock_dir / 'serial'},server=on,wait=on",
             "-serial", "chardev:console",
@@ -797,7 +797,7 @@ def run_install_firmware(args, firmware, accel, report_dir):
         for sock_name in ("qmp", "serial"):
             (sock_dir / sock_name).unlink(missing_ok=True)
         cmd_stage3 = qemu_installed_options(disk, firmware, accel, ovmf_vars) + [
-            "-display", "none", "-no-shutdown",
+            "-display", "none" if args.headless else "gtk", "-no-shutdown",
             "-qmp", f"unix:{sock_dir / 'qmp'},server=on,wait=off",
             "-chardev", f"socket,id=console,path={sock_dir / 'serial'},server=on,wait=on",
             "-serial", "chardev:console",

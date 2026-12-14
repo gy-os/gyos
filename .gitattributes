@@ -4,5 +4,7 @@
 *.ps1 text eol=lf
 *.hook.chroot text eol=lf
 /config/live/** text eol=lf
+/config/desktop/usr/local/** text eol=lf
+/config/desktop/etc/xdg/labwc/autostart text eol=lf
 /VERSION text eol=lf
 *.iso binary

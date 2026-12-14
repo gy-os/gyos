@@ -2,6 +2,18 @@
 
 GYos 0.8.0 provides native GTK4 **Software** and **Software Updater** applications built inside `gyos-apps` on top of Debian Trixie APT, Flatpak, XDG Desktop Portals, and polkit. No separate root GUI process, browser runtime, or telemetry service is used.
 
+## Upgrading from 1.2.1
+
+Select **Stable (GitHub Pages)** in **Software Updater**, click **Check for updates** and use **Install updates**. This applies all pending system updates. The dedicated **Update GYos** action and `gyos update` in 1.2.1 pass an unsupported option to APT. To update just the GYos packages on that version, run:
+
+```sh
+sudo apt update && sudo apt install --only-upgrade gyos-desktop gyos-shell
+```
+
+Save your work and restart from Start. On 1.2.2 or later you can use **Update GYos** and **Restart now**. The update installs desktop files and binaries through APT. Changes to live boot media and installer-only files require a future ISO.
+
+Software refreshes missing or stale package lists on demand for catalog installations. The catalog installs Debian's `firefox-esr`. After refreshing Stable, `sudo apt install firefox` also works through the optional `gyos-firefox-esr` provider. Browser updates come from Debian. Hover over an installation failure to read the full output.
+
 ## Applications
 
 ### Software (`org.gyos.software.desktop`)

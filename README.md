@@ -4,6 +4,30 @@ GYos is a Debian-based Linux system with its own desktop environment. Version **
 
 Open Start or click **Install GYos** on the live desktop to install GYos onto a disk. Use **Software** to browse, install, remove, and inspect APT and Flatpak packages and sources, and **Software Updater** to review security and system updates before installing them via `pkexec`. [Software and updates](docs/software.md) · [Installation guide](docs/installation.md) · [Personalization guide](docs/desktop.md#personalization)
 
+## Update an installed system
+
+**1.2.2** ships through the signed Stable feed. On 1.2.1 open **Software Updater → Check for updates → Install updates**, then restart after saving your work. The separate **Update GYos** button in 1.2.1 uses an invalid APT option. See [the upgrade instructions](docs/software.md#upgrading-from-121).
+
+## Windows development commands
+
+Run `bun run help` in the workspace. Bun forwards arguments and streams PowerShell output. No npm dependencies are required.
+
+| Command | Effect |
+| --- | --- |
+| `bun run doctor` | Check Windows and Debian WSL prerequisites |
+| `bun run check` | Run Rust and package helper checks without a VM |
+| `bun run build` | Build local Dev packages. The legacy `build.ps1` builds an ISO |
+| `bun run dev` | Build Dev packages and serve the local repository on port 8088 |
+| `bun run update -DryRun` | Preview the next Stable patch version |
+| `bun run update` | Bump the patch version, check, build, sign and verify Stable locally |
+| `bun run publish` | Verify and push all staged feeds to GitHub Pages |
+| `bun run update -Publish` | Build and publish a new Stable patch in one step |
+| `bun run iso` | Build a live ISO for the current version |
+| `bun run release` | Run the interactive ISO release workflow with BIOS and UEFI checks |
+| `bun run test:vmware -Firmware UEFI` | Test an ISO in a visible project VM |
+
+Use `-Bump None` to retry an unpublished version after a failed build. Commit and push source changes separately. Publishing requires the WSL signing key and GitHub push access.
+
 ## Start GYos
 
 Run these commands in PowerShell from the project directory.

@@ -20,6 +20,14 @@ Antworte standardmäßig knapp. Behalte technische Details und wichtige Einschr�
 - Version 1.0.0 Stable, 1.1.0 Desktop Overhaul, 1.2.0 In-OS Updates (GitHub Pages APT repository), and 1.2.1 VMware 3D Compatibility & `gyos` CLI are released locally under `releases/1.0.0/`, `releases/1.1.0/`, `releases/1.2.0/`, and `releases/1.2.1/` (all prior milestones 0.1.0–1.2.0 preserved).
 - Source code and the signed APT archive (`gh-pages`) are hosted on `https://github.com/gy-os/gyos` (`https://gy-os.github.io/gyos/`). Private GPG signing material remains strictly under WSL `~/.config/gyos/gnupg` and is never committed to Git.
 
+## Package updates and testing
+
+- Prefer Bun entry points from the Windows workspace. Start with `bun run doctor`. Review the installed Rust skills and apply the relevant guidance when changing Rust.
+- For routine fixes use focused checks and signed APT packages. Deliver finished updates through GitHub Pages Stable and verify the live feed. Keep source changes on GitHub in sync. Never put signing keys in the repository.
+- Keep installed-system changes in the packages or their upgrade scripts. A change under `config/live` alone only affects future images. Use a new version for each published package pair.
+- Skip ISO builds and VM tests for routine package changes. Keep the BIOS and UEFI TCG requirement for ISO releases. Record scope and limitations in `.brain/`.
+- Stream test output live. Run VMware and QEMU tests visibly on disposable project VMs. The user's main VMware installation “JOS Finale” is for manual testing. Never inject files, install updates, reset or reboot it directly. The user downloads updates through Software Updater and chooses when to restart.
+
 ## Desktop interaction
 
 - Use Windows as the interaction reference for the GYos desktop. Keep the Start menu and taskbar at the bottom, make running and active windows easy to identify, and use familiar window switching, minimizing, snapping, and keyboard shortcuts.

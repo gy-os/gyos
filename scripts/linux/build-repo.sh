@@ -69,6 +69,27 @@ mkdir -p -- "$pool" "$meta"
 install -Dm644 -- "$shell_deb" "$pool/gyos-shell_${version}_amd64.deb"
 install -Dm644 -- "$desktop_deb" "$pool/gyos-desktop_${version}_amd64.deb"
 
+# Offer the familiar virtual name without replacing a distributor's firefox package.
+alias_deb="$pool/gyos-firefox-esr_1_all.deb"
+if [[ ! -f $alias_deb ]]; then
+    alias_dir=$(mktemp -d "$cache/cargo-target/firefox.XXXXXXXX")
+    trap 'rm -rf -- "$alias_dir"' EXIT
+    mkdir -p "$alias_dir/root/DEBIAN"
+    cat > "$alias_dir/root/DEBIAN/control" <<'EOF'
+Package: gyos-firefox-esr
+Version: 1
+Architecture: all
+Maintainer: GYos contributors
+Section: metapackages
+Priority: optional
+Provides: firefox
+Depends: firefox-esr
+Description: Firefox shortcut for Debian's Firefox ESR browser
+EOF
+    dpkg-deb --root-owner-group --build "$alias_dir/root" "$alias_dir/alias.deb"
+    install -m644 "$alias_dir/alias.deb" "$alias_deb"
+fi
+
 if [[ -r "$project/config/desktop/usr/share/keyrings/gyos-archive-keyring.gpg" ]]; then
     install -Dm644 -- \
         "$project/config/desktop/usr/share/keyrings/gyos-archive-keyring.gpg" \

@@ -5,6 +5,7 @@ param(
 . "$PSScriptRoot/Gyos.ps1"
 
 $paths = Get-GyosPaths
+Invoke-GyosWsl @('bash', "$($paths.Project)/scripts/linux/verify-repo.sh", $paths.Project, $paths.Cache)
 $stageRoot = Join-Path $script:Project '.artifacts/gh-pages-stage'
 if (Test-Path -LiteralPath $stageRoot) {
     Remove-Item -LiteralPath $stageRoot -Recurse -Force
@@ -20,14 +21,14 @@ try {
     $tarWsl = "$($tarDirWsl.Trim())/$(Split-Path -Leaf $tarFile)"
     Invoke-GyosWsl @('bash', '-c', "test -d '$($paths.Cache)/repo/dists' && tar -C '$($paths.Cache)/repo' -cf '$tarWsl' .")
 
+    & git -c core.autocrlf=false clone --single-branch --branch gh-pages $RemoteUrl $stageRoot
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot fetch the existing gh-pages archive.' }
     & tar -xf $tarFile -C $stageRoot
     if ($LASTEXITCODE -ne 0) { throw 'Failed to unpack APT repository archive on host.' }
     Remove-Item -LiteralPath $tarFile -Force
 
     Push-Location $stageRoot
     try {
-        & git init -b gh-pages | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'git init failed.' }
         & git config core.autocrlf false
         $gitUser = (& git config --get user.name 2>$null)
         $gitEmail = (& git config --get user.email 2>$null)
@@ -35,9 +36,14 @@ try {
         if ([string]::IsNullOrWhiteSpace($gitEmail)) { & git config user.email 'archive@gy-os.github.io' }
 
         & git add -A
+        if ($LASTEXITCODE -ne 0) { throw 'Could not stage repository files.' }
+        & git diff --cached --quiet
+        if ($LASTEXITCODE -eq 0) { Write-Host 'Archive is already current.'; return }
+        & git diff --cached --exit-code --diff-filter=MD -- pool
+        if ($LASTEXITCODE -ne 0) { throw 'Refusing to overwrite published packages. Bump the version.' }
         & git commit -m 'Publish GYos APT repository' | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'git commit failed.' }
-        & git push --force $RemoteUrl 'HEAD:gh-pages'
+        & git push origin 'HEAD:gh-pages'
         if ($LASTEXITCODE -ne 0) { throw "git push to $RemoteUrl (gh-pages) failed." }
     } finally {
         Pop-Location

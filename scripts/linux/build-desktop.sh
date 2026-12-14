@@ -60,6 +60,9 @@ cat > "$staging/root/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+    if [ -n "${2:-}" ] && [ -d /run ] && [ ! -e /run/live/medium ]; then
+        touch /run/reboot-required
+    fi
     if [ -r /usr/share/gyos/os-release ]; then
         install -m 0644 /usr/share/gyos/os-release /etc/os-release
     fi

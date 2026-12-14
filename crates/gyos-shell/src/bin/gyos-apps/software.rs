@@ -56,6 +56,10 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
     let sources_page = page(&stack, "sources", "Sources");
 
     let status_bar = status(root);
+    status_bar.set_selectable(true);
+    let catalog_status = label("");
+    catalog_status.add_css_class("muted");
+    browse_page.append(&catalog_status);
     let progress = gtk::ProgressBar::new();
     progress.set_visible(false);
     root.append(&progress);
@@ -111,6 +115,7 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
                 return;
             }
             state.borrow_mut().busy = true;
+            status_bar.set_tooltip_text(None);
             status_bar.set_label(&summary);
             progress.set_visible(true);
             let progress_tick = progress.clone();
@@ -141,8 +146,8 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
                 match res {
                     Ok(_) => status_bar.set_label(&format!("{summary}   ·   Done.")),
                     Err(e) => {
-                        let first = e.lines().last().unwrap_or(&e);
-                        status_bar.set_label(&format!("Error: {first}"));
+                        status_bar.set_tooltip_text(Some(&e));
+                        status_bar.set_label(&format!("Error: {}", pkg::error_summary(&e)));
                     }
                 }
                 if let Some(refresh) = ctx.borrow().as_ref() {
@@ -155,7 +160,6 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
     let populate_browse = {
         let state = state.clone();
         let browse_list = browse_list.clone();
-        let status_bar = status_bar.clone();
         let run_op = run_op.clone();
         move || {
             let (cat, q) = {
@@ -163,7 +167,7 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
                 (st.category.clone(), st.browse_query.clone())
             };
             let browse_list = browse_list.clone();
-            let status_bar = status_bar.clone();
+            let catalog_status = catalog_status.clone();
             let run_op = run_op.clone();
             glib::spawn_future_local(async move {
                 let (entries, has_lists, refreshed) = gio::spawn_blocking(move || {
@@ -191,7 +195,7 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
                         browse_list.append(&entry_card(item, &run_op));
                     }
                 }
-                status_bar.set_label(&format!(
+                catalog_status.set_label(&format!(
                     "Showing {} entries   ·   APT index: {}",
                     entries.len(),
                     refreshed
