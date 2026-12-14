@@ -1,0 +1,164 @@
+#!/bin/sh
+# User-friendly CLI helper for GYos desktop, keyboard layout, updates, and diagnostics.
+set -eu
+
+cmd=${1:-help}
+if [ "$#" -gt 0 ]; then
+    shift
+fi
+
+env_file="$HOME/.config/labwc/environment"
+helper="/usr/local/libexec/gyos-pkg-helper"
+
+show_help() {
+    cat <<'EOF'
+GYos CLI
+
+Usage:
+  gyos keyboard <layout> [variant]   Switch keyboard layout now (e.g. gyos keyboard de)
+  gyos shell [restart|cairo|gl]      Restart desktop taskbar & wallpaper shell
+  gyos update [ui]                   Refresh APT and update GYos (or open GUI updater)
+  gyos channel <stable|dev|local>    Switch GYos APT update channel (or pass local URL)
+  gyos install                       Open the GYos system installer (live session)
+  gyos display [settings]            Show display outputs or open Display settings
+  gyos logs                          Show recent compositor and shell logs
+  gyos info                          Show GYos version, GPU, keyboard, and update channel
+  gyos help                          Show this help message
+EOF
+}
+
+case "$cmd" in
+    keyboard|kb)
+        layout=${1:-}
+        variant=${2:-}
+        if [ -z "$layout" ]; then
+            current='us'
+            if [ -r "$env_file" ]; then
+                found=$(awk -F= '/^XKB_DEFAULT_LAYOUT=/{v=$2} END{print v}' "$env_file")
+                [ -z "$found" ] || current="$found"
+            elif [ -r /etc/default/keyboard ]; then
+                # shellcheck source=/dev/null
+                . /etc/default/keyboard
+                [ -z "${XKBLAYOUT:-}" ] || current="$XKBLAYOUT"
+            fi
+            printf 'Current keyboard layout: %s\nUsage: gyos keyboard <de|us|ch|at|fr|gb> [variant]\n' "$current"
+            exit 0
+        fi
+        printf '%s\n' "$layout" | grep -Eq '^[a-z]{2,4}$' || {
+            echo "Invalid keyboard layout '$layout'. Example: de, us, ch, at, fr, gb" >&2
+            exit 2
+        }
+        if [ -n "$variant" ]; then
+            printf '%s\n' "$variant" | grep -Eq '^[a-z0-9_-]{1,16}$' || {
+                echo "Invalid keyboard variant '$variant'." >&2
+                exit 2
+            }
+        fi
+        mkdir -p -- "$HOME/.config/labwc"
+        tmp=$(mktemp)
+        if [ -r "$env_file" ]; then
+            grep -Ev '^(XKB_DEFAULT_LAYOUT|XKB_DEFAULT_VARIANT)=' "$env_file" > "$tmp" || true
+        fi
+        printf 'XKB_DEFAULT_LAYOUT=%s\n' "$layout" >> "$tmp"
+        if [ -n "$variant" ]; then
+            printf 'XKB_DEFAULT_VARIANT=%s\n' "$variant" >> "$tmp"
+        fi
+        mv -f -- "$tmp" "$env_file"
+        if pgrep -u "$(id -u)" -x labwc >/dev/null 2>&1; then
+            labwc --reconfigure >/dev/null 2>&1 || true
+        fi
+        printf 'Keyboard layout set to %s%s.\n' "$layout" "${variant:+ ($variant)}"
+        ;;
+    shell)
+        mode=${1:-restart}
+        shell_log="${XDG_RUNTIME_DIR:-/tmp}/gyos-shell.log"
+        pkill -u "$(id -u)" -x gyos-shell >/dev/null 2>&1 || true
+        sleep 0.4
+        case "$mode" in
+            cairo)
+                nohup env GDK_BACKEND=wayland GSK_RENDERER=cairo GDK_DISABLE=vulkan gyos-shell > "$shell_log" 2>&1 </dev/null &
+                ;;
+            gl)
+                nohup env GDK_BACKEND=wayland GSK_RENDERER=gl gyos-shell > "$shell_log" 2>&1 </dev/null &
+                ;;
+            *)
+                nohup env GDK_BACKEND=wayland gyos-shell > "$shell_log" 2>&1 </dev/null &
+                ;;
+        esac
+        echo "GYos shell started ($mode)."
+        ;;
+    update)
+        if [ "${1:-}" = ui ]; then
+            nohup gyos-apps updates >/dev/null 2>&1 </dev/null &
+            exit 0
+        fi
+        pkexec "$helper" refresh
+        pkexec "$helper" upgrade-gyos
+        ;;
+    channel)
+        if [ "$#" -lt 1 ]; then
+            if [ -r /etc/apt/sources.list.d/gyos.sources ]; then
+                cat /etc/apt/sources.list.d/gyos.sources
+            fi
+            exit 0
+        fi
+        pkexec "$helper" set-channel "$@"
+        ;;
+    install)
+        if [ -x /usr/local/bin/gyos-installer ]; then
+            nohup /usr/local/bin/gyos-installer >/dev/null 2>&1 </dev/null &
+        else
+            echo 'GYos installer is only available in the live session.'
+        fi
+        ;;
+    display)
+        if [ "${1:-}" = settings ]; then
+            nohup gyos-apps settings display >/dev/null 2>&1 </dev/null &
+        else
+            wlr-randr
+        fi
+        ;;
+    logs)
+        for lf in "${XDG_RUNTIME_DIR:-/tmp}/gyos-labwc.log" "${XDG_RUNTIME_DIR:-/tmp}/gyos-shell.log"; do
+            if [ -r "$lf" ]; then
+                printf '=== %s ===\n' "$lf"
+                tail -n 30 "$lf"
+            fi
+        done
+        ;;
+    info)
+        ver='unknown'
+        if [ -r /etc/os-release ]; then
+            ver=$(awk -F= '/^VERSION_ID=/{gsub(/"/,"",$2); print $2}' /etc/os-release)
+        fi
+        drm=$(grep -h '^DRIVER=' /sys/class/drm/card*/device/uevent 2>/dev/null | head -n 1 | cut -d= -f2 || true)
+        kb='us'
+        if [ -r "$env_file" ]; then
+            kb=$(awk -F= '/^XKB_DEFAULT_LAYOUT=/{v=$2} END{if (v) print v; else print "us"}' "$env_file")
+        elif [ -r /etc/default/keyboard ]; then
+            # shellcheck source=/dev/null
+            . /etc/default/keyboard
+            kb=${XKBLAYOUT:-us}
+        fi
+        suite='stable'
+        uri='https://gy-os.github.io/gyos'
+        if [ -r /etc/apt/sources.list.d/gyos.sources ]; then
+            suite=$(awk -F: '/^Suites:/{gsub(/^[ \t]+/,"",$2); print $2; exit}' /etc/apt/sources.list.d/gyos.sources)
+            uri=$(awk -F': ' '/^URIs:/{print $2; exit}' /etc/apt/sources.list.d/gyos.sources)
+        fi
+        printf 'GYos version:    %s\n' "$ver"
+        printf 'Kernel:          %s\n' "$(uname -r)"
+        printf 'GPU DRM driver:  %s\n' "${drm:-unknown}"
+        printf 'GSK_RENDERER:    %s\n' "${GSK_RENDERER:-auto}"
+        printf 'Keyboard layout: %s\n' "$kb"
+        printf 'APT channel:     %s (%s)\n' "$suite" "$uri"
+        ;;
+    help|--help|-h)
+        show_help
+        ;;
+    *)
+        echo "Unknown command: $cmd" >&2
+        show_help >&2
+        exit 2
+        ;;
+esac

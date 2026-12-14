@@ -1,5 +1,11 @@
 #!/bin/sh
 cp /etc/gyos/notifications.css "$XDG_RUNTIME_DIR/gyos-notifications.css"
+if [ -n "${GSK_RENDERER:-}" ] || [ -n "${GDK_DISABLE:-}" ]; then
+    systemctl --user import-environment GDK_DISABLE GSK_RENDERER WLR_NO_HARDWARE_CURSORS 2>/dev/null || true
+    if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+        dbus-update-activation-environment --systemd GDK_DISABLE GSK_RENDERER WLR_NO_HARDWARE_CURSORS 2>/dev/null || true
+    fi
+fi
 swaync -c /etc/gyos/notifications.json -s "$XDG_RUNTIME_DIR/gyos-notifications.css" &
 if [ -x /usr/libexec/polkit-mate-authentication-agent-1 ]; then
     /usr/libexec/polkit-mate-authentication-agent-1 &
@@ -11,4 +17,10 @@ fi
 if [ -d /run/live/medium ]; then
     xfce4-terminal --title='GYos Terminal' &
 fi
-GDK_BACKEND=wayland gyos-shell &
+(
+    shell_log="${XDG_RUNTIME_DIR:-/tmp}/gyos-shell.log"
+    if ! GDK_BACKEND=wayland gyos-shell > "$shell_log" 2>&1; then
+        printf '\nRetrying gyos-shell with Cairo software renderer...\n' >> "$shell_log"
+        exec env GDK_BACKEND=wayland GSK_RENDERER=cairo GDK_DISABLE=vulkan gyos-shell >> "$shell_log" 2>&1
+    fi
+) &

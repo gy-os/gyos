@@ -14,6 +14,12 @@ export XDG_CURRENT_DESKTOP=labwc
 export XDG_SESSION_TYPE=wayland
 # Allow software rendering when a virtual display has no hardware 3D context.
 export WLR_RENDERER_ALLOW_SOFTWARE=1
+if grep -qs 'DRIVER=vmwgfx' /sys/class/drm/card*/device/uevent 2>/dev/null; then
+    export WLR_RENDERER="${WLR_RENDERER:-pixman}"
+    export GDK_DISABLE="${GDK_DISABLE:+${GDK_DISABLE}:}vulkan"
+    export GSK_RENDERER="${GSK_RENDERER:-cairo}"
+    export WLR_NO_HARDWARE_CURSORS="${WLR_NO_HARDWARE_CURSORS:-1}"
+fi
 export GTK_THEME=Adwaita:dark
 export XDG_DATA_DIRS="/usr/local/share:/usr/share"
 umask 077

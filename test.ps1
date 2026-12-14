@@ -5,7 +5,9 @@ param(
     [ValidateSet('Live','Install')][string]$Mode = 'Live',
     [ValidateRange(8,128)][int]$DiskGiB = 12,
     [ValidateRange(60,3600)][int]$TimeoutSeconds = 600,
-    [switch]$Tcg
+    [switch]$Tcg,
+    [switch]$Enable3D,
+    [switch]$Gui
 )
 . "$PSScriptRoot/scripts/Gyos.ps1"
 $selected = Get-GyosIso $Iso
@@ -13,7 +15,7 @@ if ($Backend -eq 'VMware') {
     if ($Mode -eq 'Install') { throw 'Automated install tests use the QEMU backend.' }
     $firmwares = if ($Firmware -eq 'Both') { @('BIOS','UEFI') } else { @($Firmware) }
     foreach ($fw in $firmwares) {
-        & "$PSScriptRoot/scripts/Test-VMware.ps1" $selected $fw $TimeoutSeconds
+        & "$PSScriptRoot/scripts/Test-VMware.ps1" $selected $fw $TimeoutSeconds -Enable3D:$Enable3D -Gui:$Gui
     }
     return
 }

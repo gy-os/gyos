@@ -72,7 +72,7 @@ function Get-GyosVMware {
 
 function Start-GyosVMware {
     param([hashtable]$Tools, [string]$Iso, [string]$Firmware, [switch]$Headless, [int]$DiskGiB,
-        [string]$Directory, [string]$SerialPipe)
+        [string]$Directory, [string]$SerialPipe, [switch]$Enable3D)
     if (!$Tools.vmrun -and !$Tools.vmware) { throw 'VMware Workstation was not found.' }
     if ($Headless -and !$Tools.vmrun) { throw 'Headless VMware launch requires vmrun.exe.' }
     if ($DiskGiB -and !$Tools['vmware-vdiskmanager']) { throw 'Creating a VMware disk requires vmware-vdiskmanager.exe.' }
@@ -110,6 +110,9 @@ function Start-GyosVMware {
         'serial0.present = "TRUE"'
         'serial0.startConnected = "TRUE"'
     )
+    if ($Enable3D) {
+        $settings += @('mks.enable3d = "TRUE"', 'svga.vramSize = "268435456"')
+    }
     if ($SerialPipe) {
         $settings += @('serial0.fileType = "pipe"', "serial0.fileName = `"\\.\pipe\$SerialPipe`"",
             'serial0.pipe.endPoint = "server"', 'serial0.tryNoRxLoss = "TRUE"')

@@ -21,6 +21,14 @@ export XDG_SESSION_TYPE=wayland
 export XDG_CONFIG_DIRS="/etc/xdg/gyos:${XDG_CONFIG_DIRS:-/etc/xdg}"
 # A DRM device can provide display output without a hardware GL renderer.
 export WLR_RENDERER_ALLOW_SOFTWARE=1
+# Avoid wlroots dmabuf close/XWayland segfaults and GTK4 ngl Protocol error on VMware svga3d.
+if grep -qs 'DRIVER=vmwgfx' /sys/class/drm/card*/device/uevent 2>/dev/null; then
+    export WLR_RENDERER="${WLR_RENDERER:-pixman}"
+    export GDK_DISABLE="${GDK_DISABLE:+${GDK_DISABLE}:}vulkan"
+    export GSK_RENDERER="${GSK_RENDERER:-cairo}"
+    export WLR_NO_HARDWARE_CURSORS="${WLR_NO_HARDWARE_CURSORS:-1}"
+    systemctl --user import-environment WLR_RENDERER GDK_DISABLE GSK_RENDERER WLR_NO_HARDWARE_CURSORS 2>/dev/null || true
+fi
 umask 077
 if command -v xdg-user-dirs-update >/dev/null 2>&1; then
     xdg-user-dirs-update || true

@@ -1,4 +1,4 @@
-param([string]$Iso, [string]$Firmware, [int]$TimeoutSeconds)
+param([string]$Iso, [string]$Firmware, [int]$TimeoutSeconds, [switch]$Enable3D, [switch]$Gui)
 . "$PSScriptRoot/Gyos.ps1"
 
 function Read-SerialUntil([hashtable]$Channel, [regex]$Pattern) {
@@ -34,6 +34,7 @@ $report = [ordered]@{
     hypervisor = 'VMware Workstation'
     version = [Diagnostics.FileVersionInfo]::GetVersionInfo($tools.vmrun).ProductVersion
     firmware = $Firmware.ToLowerInvariant()
+    enable3d = [bool]$Enable3D
     result = 'fail'
     error = $null
 }
@@ -41,7 +42,7 @@ $report = [ordered]@{
 $pipe = $null
 $log = $null
 try {
-    Start-GyosVMware $tools $Iso $Firmware -Headless -Directory $directory -SerialPipe $name
+    Start-GyosVMware $tools $Iso $Firmware -Headless:(!$Gui) -Directory $directory -SerialPipe $name -Enable3D:$Enable3D
     $pipe = [IO.Pipes.NamedPipeClientStream]::new('.', $name, [IO.Pipes.PipeDirection]::InOut,
         [IO.Pipes.PipeOptions]::Asynchronous)
     $pipe.Connect(30000)
@@ -65,9 +66,20 @@ try {
     $bytes = [Text.Encoding]::ASCII.GetBytes($command.Replace('PROBE', $probe).Replace('TOKEN', $token) + "`n")
     $pipe.Write($bytes, 0, $bytes.Length)
     $completion = Read-SerialUntil $channel "\r?\nGYOS:${token}:(\d+)\r?\n"
+    if ($completion.Groups[1].Value -ne '0') {
+        try {
+            $diagTok = [guid]::NewGuid().ToString('N')
+            $diagCmd = 'systemd-run --user --pipe --wait --collect /bin/sh -c "cat \"\$XDG_RUNTIME_DIR/gyos-labwc.log\" 2>/dev/null || true; echo ---GL---; timeout 4 env GDK_BACKEND=wayland GSK_RENDERER=gl gyos-shell 2>&1 || true; echo ---CAIRO---; timeout 4 env GDK_BACKEND=wayland GSK_RENDERER=cairo GDK_DISABLE=vulkan gyos-shell 2>&1 || true"; printf "\nDIAG:%s\n" ' + $diagTok + "`n"
+            $dBytes = [Text.Encoding]::ASCII.GetBytes($diagCmd)
+            $pipe.Write($dBytes, 0, $dBytes.Length)
+            $null = Read-SerialUntil $channel ("DIAG:$diagTok")
+        } catch {}
+        $log.Dispose()
+        $log = $null
+        throw "The guest graphics check failed. See $serial."
+    }
     $log.Dispose()
     $log = $null
-    if ($completion.Groups[1].Value -ne '0') { throw "The guest graphics check failed. See $serial." }
     $frame = [regex]::Match([IO.File]::ReadAllText($serial),
         '\r?\nGYOS_FRAME_BEGIN\r?\n([A-Za-z0-9+/=\r\n]+)GYOS_FRAME_END')
     if (!$frame.Success) { throw 'The guest did not return a Wayland capture.' }

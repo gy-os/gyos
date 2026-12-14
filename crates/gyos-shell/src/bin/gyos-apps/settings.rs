@@ -655,6 +655,40 @@ pub fn build(win: &Window, root: &gtk::Box, prefs: &gio::Settings, initial_page:
     switch(&desk, prefs, "Show desktop icons", "show-desktop-icons");
     switch(&desk, prefs, "Use a 12-hour clock", "clock-12h");
 
+    let kb_card = card(&desk, "Keyboard layout");
+    let kb_codes = ["us", "de", "ch", "at", "fr", "gb"];
+    let kb_dd = gtk::DropDown::from_strings(&[
+        "English (US)",
+        "Deutsch (DE)",
+        "Deutsch (CH)",
+        "Deutsch (AT)",
+        "Français (FR)",
+        "English (UK)",
+    ]);
+    let kb_feedback = gtk::Label::new(Some(""));
+    kb_feedback.add_css_class("muted");
+    let cur_layout = fs::read_to_string(glib::user_config_dir().join("labwc").join("environment"))
+        .ok()
+        .and_then(|raw| {
+            raw.lines()
+                .filter_map(|l| l.strip_prefix("XKB_DEFAULT_LAYOUT="))
+                .next_back()
+                .map(|s| s.trim().to_owned())
+        })
+        .unwrap_or_else(|| "us".to_owned());
+    if let Some(idx) = kb_codes.iter().position(|c| *c == cur_layout) {
+        kb_dd.set_selected(idx as u32);
+    }
+    kb_card.append(&kb_dd);
+    kb_card.append(&kb_feedback);
+    button(&kb_card, "Apply layout", move || {
+        let code = kb_codes.get(kb_dd.selected() as usize).copied().unwrap_or("us");
+        match Command::new("gyos").args(["keyboard", code]).status() {
+            Ok(st) if st.success() => kb_feedback.set_label(&format!("Active: {code}")),
+            _ => kb_feedback.set_label("Failed to apply layout"),
+        }
+    });
+
     let prefs_pin = prefs.clone();
     button(&card(&desk, "Pinned taskbar apps"), "Reset defaults", move || {
         prefs_pin.reset("pinned-apps");

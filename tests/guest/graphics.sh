@@ -459,6 +459,17 @@ case "$VERSION_ID" in
                 /usr/local/libexec/gyos-pkg-helper check-args set-channel dev
                 /usr/local/libexec/gyos-pkg-helper check-args set-channel local http://10.0.2.2:8088
                 ! /usr/local/libexec/gyos-pkg-helper check-args set-channel local 'http://bad;rm'
+                case "$VERSION_ID" in
+                    1.2.0) ;;
+                    *)
+                        command -v gyos >/dev/null
+                        gyos info
+                        gyos keyboard de
+                        grep -qx 'XKB_DEFAULT_LAYOUT=de' "$HOME/.config/labwc/environment"
+                        gyos keyboard us
+                        grep -qx 'XKB_DEFAULT_LAYOUT=us' "$HOME/.config/labwc/environment"
+                        ;;
+                esac
                 ;;
         esac
 

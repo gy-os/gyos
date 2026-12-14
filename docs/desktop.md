@@ -32,5 +32,6 @@ Press Super+I to open **Settings**. Changes apply immediately to the GYos shell 
 | Accent color | Mono (default), Blue, Emerald, Violet, Amber, Sky, Mint, and Iris highlight active selections and controls. |
 | Desktop background | Choose Obsidian (default), Carbon, Ocean, Dusk, or Forest, or select a local photo. |
 | Display (`wlr-randr`) | Select connected outputs, resolution, refresh rate (`Hz`), scale (`100%`–`200%`), and rotation, then save changes persistently to `~/.config/gyos/display.sh`. |
-| Taskbar & Desktop | Configure alignment (`Centered` / `Left`), taskbar size (`Compact` / `Standard` / `Large`), window labels on taskbar, desktop icons visibility, 12-hour clock, or reset pinned apps. |
+| Taskbar & Desktop | Configure alignment (`Centered` / `Left`), taskbar size (`Compact` / `Standard` / `Large`), keyboard layout (`us`, `de`, `ch`, `at`, `fr`, `gb`), window labels on taskbar, desktop icons visibility, 12-hour clock, or reset pinned apps. |
+| VMware 3D (`vmwgfx`) | `gyos-session`, `gyos-greeter`, and `labwc/autostart` automatically select `WLR_RENDERER=pixman` alongside `GSK_RENDERER=cairo`, `GDK_DISABLE=vulkan`, and `WLR_NO_HARDWARE_CURSORS=1` (imported into `systemd --user` and D-Bus activation), with a Cairo fallback in `gyos-shell`. |
 | Accessibility | High contrast (`#000000`/`#ffffff` surfaces), Larger text (120%), and Reduce motion. |
