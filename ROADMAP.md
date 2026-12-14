@@ -13,5 +13,6 @@
 | 0.9.0 | Optimization | [Stability, performance, security, multimedia, and diagnostics](docs/optimization.md) |
 | 1.0.0 | Stable | [Complete installable, hardened Debian Trixie desktop ready for daily use](.brain/1.0.0.md) |
 | 1.1.0 | Desktop Experience Overhaul | [Vercel-inspired monochrome dark identity, custom `gyos-greeter-ui`, customizable centered taskbar, PipeWire mixer, Thunar/Mousepad/xfce4-terminal, `.deb` installs, and Display/Devices settings](.brain/1.1.0.md) |
+| 1.2.0 | In-OS System Updates & GitHub Pages APT Repo | [`gyos-desktop` package split, GPG-signed multi-suite APT repo (`trixie`/`trixie-dev`) on GitHub Pages, `Software Updater` channel switcher, local `.deb` dev builds, and zero-rebuild promotion](.brain/1.2.0.md) |
 
 Session, notification, display, and power management will use supported Linux, Wayland, D-Bus, and XDG interfaces. Native applications will build on existing system services and libraries. The [desktop interaction guide](docs/desktop.md) defines the Windows-inspired workflows introduced in 0.3.0 and extended with quick settings, notifications and a calendar in 0.4.0.

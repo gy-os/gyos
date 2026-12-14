@@ -28,6 +28,7 @@ try {
     try {
         & git init -b gh-pages | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'git init failed.' }
+        & git config core.autocrlf false
         $gitUser = (& git config --get user.name 2>$null)
         $gitEmail = (& git config --get user.email 2>$null)
         if ([string]::IsNullOrWhiteSpace($gitUser)) { & git config user.name 'GYos Release Bot' }
@@ -43,16 +44,22 @@ try {
     }
 
     if (Get-Command gh -ErrorAction SilentlyContinue) {
-        $null = & gh api "repos/$RepoSlug/pages" 2>$null
-        if ($LASTEXITCODE -ne 0) {
-            & gh api -X POST "repos/$RepoSlug/pages" -f build_type=legacy -f 'source[branch]=gh-pages' -f 'source[path]=/' | Out-Null
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $null = & gh api "repos/$RepoSlug/pages" 2>&1
             if ($LASTEXITCODE -ne 0) {
-                Write-Warning "Pushed gh-pages, but GitHub Pages API activation returned non-zero. Check Settings -> Pages on https://github.com/$RepoSlug/settings/pages."
+                $createOut = & gh api -X POST "repos/$RepoSlug/pages" -f build_type=legacy -f 'source[branch]=gh-pages' -f 'source[path]=/' 2>&1
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Warning "Pushed gh-pages, but GitHub Pages API activation returned non-zero ($createOut). Check Settings -> Pages on https://github.com/$RepoSlug/settings/pages."
+                }
             }
-        }
-        $pagesInfo = & gh api "repos/$RepoSlug/pages" --jq '.html_url' 2>$null
-        if ($LASTEXITCODE -eq 0 -and $pagesInfo) {
-            Write-Host "Published GYos APT repository to $pagesInfo" -ForegroundColor Green
+            $pagesInfo = & gh api "repos/$RepoSlug/pages" --jq '.html_url' 2>$null
+            if ($LASTEXITCODE -eq 0 -and $pagesInfo) {
+                Write-Host "Published GYos APT repository to $pagesInfo" -ForegroundColor Green
+            }
+        } finally {
+            $ErrorActionPreference = $prevEap
         }
     }
 } finally {

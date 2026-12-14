@@ -1,6 +1,6 @@
 # GYos
 
-GYos is a Debian-based Linux system with its own desktop environment. Version **1.1.0** provides a complete, installable Debian Trixie desktop (`labwc` with dark server-side `GYos-Dark` decorations, Mesa, XWayland, `gyos-greeter-ui` login with user discovery, Calamares, a Vercel-inspired monochrome dark shell with centered customizable icon taskbar, categorized Start menu with power actions, desktop icon grid & right-click menus, PipeWire Volume Mixer popup + `pavucontrol`, `Thunar`, `Mousepad`, `xfce4-terminal`, native GTK4 **Settings** with `Display`/`Sound`/`Devices & Hardware`/`Taskbar & Desktop`, **System Monitor**, **Software** with local `.deb` installation, and **Software Updater**) hardened with a stateful `nftables` firewall, kernel sysctl defaults, `zram-tools`, GStreamer/PipeWire multimedia, and native Wayland screenshots.
+GYos is a Debian-based Linux system with its own desktop environment. Version **1.2.0** delivers direct in-OS updates via a GPG-signed Debian APT repository hosted on GitHub Pages (`https://gy-os.github.io/gyos/`), packaging the desktop shell (`gyos-shell`) alongside system configurations (`gyos-desktop`), a `Stable` / `Dev` / `Local Dev Server` channel switcher inside **Software Updater**, incremental `~dev` test builds (`.\dev-update.ps1`), and zero-rebuild promotion to Stable (`.\promote.ps1`). Source code and package feeds live at [github.com/gy-os/gyos](https://github.com/gy-os/gyos).
 
 Open Start or click **Install GYos** on the live desktop to install GYos onto a disk. Use **Software** to browse, install, remove, and inspect APT and Flatpak packages and sources, and **Software Updater** to review security and system updates before installing them via `pkexec`. [Software and updates](docs/software.md) · [Installation guide](docs/installation.md) · [Personalization guide](docs/desktop.md#personalization)
 
@@ -14,7 +14,9 @@ Run these commands in PowerShell from the project directory.
 .\test.ps1 -Tcg
 .\test.ps1 -Mode Install -Tcg -TimeoutSeconds 1800
 .\test.ps1 -Backend VMware -Firmware UEFI
-.\release.ps1
+.\dev-update.ps1 -Serve
+.\promote.ps1 -Publish
+.\release.ps1 -PublishRepo
 .\run.ps1
 ```
 

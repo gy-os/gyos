@@ -17,7 +17,8 @@ Antworte standardmäßig knapp. Behalte technische Details und wichtige Einschr�
 - Nutze Trixie und seine offiziellen Updates und Sicherheitsquellen. Verwende den Debian-Schlüsselbund und eine reguläre Debian-Kernelversion.
 - Führe privilegierte Schritte nur für den vereinbarten Zweck und nach erforderlicher Genehmigung aus. Verwende virtuelle Projektplatten und ISO-Dateien für VM-Tests.
 - Erzeuge vor einer lokalen Release-Freigabe einen QEMU-TCG-Nachweis für dasselbe ISO in BIOS und UEFI. Halte Ergebnisse und Einschränkungen unter `.brain/` fest.
-- Version 1.0.0 Stable and 1.1.0 Desktop Overhaul are released locally under `releases/1.0.0/` and `releases/1.1.0/` (all prior milestones 0.1.0–1.0.1 preserved).
+- Version 1.0.0 Stable, 1.1.0 Desktop Overhaul, and 1.2.0 In-OS Updates (GitHub Pages APT repository) are released locally under `releases/1.0.0/`, `releases/1.1.0/`, and `releases/1.2.0/` (all prior milestones 0.1.0–1.1.0 preserved).
+- Source code and the signed APT archive (`gh-pages`) are hosted on `https://github.com/gy-os/gyos` (`https://gy-os.github.io/gyos/`). Private GPG signing material remains strictly under WSL `~/.config/gyos/gnupg` and is never committed to Git.
 
 ## Desktop interaction
 

@@ -14,7 +14,9 @@ Use PowerShell on Windows and Debian Trixie amd64 under WSL2. The scripts derive
 | `.\test.ps1 -Tcg` | Verify the live ISO with BIOS and UEFI in QEMU using TCG |
 | `.\test.ps1 -Mode Install -Tcg -TimeoutSeconds 1800` | Install onto 12 GiB virtual disks and verify no-ISO reboot and persistence in BIOS and UEFI |
 | `.\test.ps1 -Backend VMware -Firmware UEFI` | Verify the graphical session and Calamares launch in VMware Workstation |
-| `.\release.ps1` | Interactive terminal menu to bump `Patch` / `Minor` / `Major` (updating `VERSION`, `Cargo.toml`/`Cargo.lock`, ISO volume, `os-release`, `issue`, and Calamares branding, then rebuilding the ISO) or keep the current version, then verify BIOS/UEFI TCG checks and checksums |
+| `.\release.ps1` | Interactive terminal menu to bump `Patch` / `Minor` / `Major` or keep the current version, rebuild the ISO, verify BIOS/UEFI TCG checks and checksums (pass `-PublishRepo` to also push `trixie` packages to `gh-pages`) |
+| `.\dev-update.ps1` | Build an incremental `X.Y.Z~dev.N` update (`gyos-shell` + `gyos-desktop`) into suite `trixie-dev` without touching Stable (`-Serve` for local HTTP tests, `-Publish` for `gh-pages`) |
+| `.\promote.ps1` | Repack the latest tested `~dev` packages into clean `X.Y.Z` Stable in `< 1s` without recompiling Rust and sync workspace version metadata (`-Publish` to update `gh-pages`) |
 | `.\clean.ps1 -WhatIf` | Preview native live-build cache cleanup |
 | `.\clean.ps1` | Clean native live-build working data, cache, and logs |
 
@@ -22,7 +24,7 @@ The build runs live-build in a private mount namespace. By default it uses Debia
 
 Each build copies the project configuration into the native Linux cache and assigns Linux permissions before live-build consumes it. This is also where live-build creates chroots, symlinks, and boot components. Bootstrap and downloaded Debian packages can be reused. A lock serializes building and cleaning. The build verifies signatures on the official Trixie, Trixie Updates, and Trixie Security archives. The package manifest captures the build's package versions. Byte-for-byte reproduction would require pinned archive snapshots and a fixed build time.
 
-The PowerShell build first compiles the Cargo workspace as the regular WSL user with the checked-in lockfile. GTK4 and GTK4 Layer Shell development headers are required on the build host. The release executable and its Debian package are staged under `~/.cache/gyos/cargo-target`. live-build installs that package into the ISO. To package `gyos-shell` into a local APT repository index (`Packages.gz`, `Release`, optional GPG signature), run `bash scripts/linux/build-repo.sh "$PWD" "$HOME/.cache/gyos"`.
+The PowerShell build compiles the Cargo workspace as the regular WSL user (`build-shell.sh`), packages GYos system configuration defaults and APT keyring/sources into `gyos-desktop` (`build-desktop.sh`), and installs both `.deb` packages into the live ISO (`build-iso.sh`). To publish signed `trixie` and `trixie-dev` APT feeds (`Packages.gz`, `Release`, `Release.gpg`, `InRelease`) to `https://gy-os.github.io/gyos/`, run `.\dev-update.ps1 -Publish`, `.\promote.ps1 -Publish`, or `.\release.ps1 -PublishRepo`. Keep private GPG keys strictly in WSL `~/.config/gyos/gnupg`.
 
 ## Release evidence
 
