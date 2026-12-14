@@ -645,4 +645,28 @@ fn preview_start() {
     let texture=win.renderer().unwrap().render_texture(&snapshot.to_node().unwrap(),None);
     texture.save_to_png(format!("{}/start.png",std::env::var("GYOS_PREVIEW").unwrap())).unwrap();
     win.close();
+
+    prefs.set_string("taskbar-align", "left").unwrap();
+    let panel = gtk::ApplicationWindow::builder().application(&app)
+        .title("GYos Taskbar preview").default_width(1050).default_height(crate::bar_height(&prefs)).build();
+    gyos_shell::install(&panel, &prefs, include_str!("shell.css"), false);
+    let (bar, tasks, tray, _, clock) = crate::taskbar_widgets(&prefs);
+    for (id, name) in [("files", "Files"), ("terminal", "Terminal"), ("software", "App Store"), ("settings", "Settings")] {
+        let icon = gtk::Image::from_icon_name(&format!("org.gyos.{id}"));
+        icon.set_pixel_size(crate::taskbar::icon_size(&prefs));
+        tasks.append(&crate::taskbar::make_task_button(icon, Some(name), name, name, id != "settings", id == "software"));
+    }
+    for icon in ["network-wired-symbolic", "audio-volume-high-symbolic", "preferences-system-symbolic", "preferences-system-notifications-symbolic"] {
+        tray.append(&gtk::Button::from_icon_name(icon));
+    }
+    tray.append(&gtk::Button::builder().child(&clock).build());
+    panel.set_child(Some(&bar));
+    panel.present();
+    ctx.block_on(glib::timeout_future(std::time::Duration::from_secs(1)));
+    let image = gtk::WidgetPaintable::new(Some(&panel));
+    let snapshot = gtk::Snapshot::new();
+    image.snapshot(&snapshot, panel.width() as f64, panel.height() as f64);
+    let texture = panel.renderer().unwrap().render_texture(&snapshot.to_node().unwrap(), None);
+    texture.save_to_png(format!("{}/taskbar.png", std::env::var("GYOS_PREVIEW").unwrap())).unwrap();
+    panel.close();
 }

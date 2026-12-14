@@ -25,8 +25,8 @@ fn main() -> glib::ExitCode {
         "editor" => "Text Editor",
         "photos" => "Image Viewer",
         "monitor" => "System Monitor",
-        "software" => "Software",
-        "updates" => "Software Updater",
+        "software" => "App Store",
+        "updates" => "System Updates",
         _ => {
             eprintln!("Usage: gyos-apps settings|files|editor|photos|monitor|software|updates [FILE]");
             return glib::ExitCode::FAILURE;

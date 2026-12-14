@@ -83,6 +83,9 @@ pub const CATEGORIES: &[&str] = &[
     "Graphics & Media",
     "Development",
     "Utilities",
+    "Games",
+    "Education",
+    "Flatpak",
 ];
 
 pub const CURATED_APPS: &[CuratedSpec] = &[
@@ -457,11 +460,12 @@ pub fn installed_apt_packages() -> HashMap<String, (String, String)> {
     let mut map = HashMap::new();
     let Some(raw) = cmd_stdout(
         "dpkg-query",
-        &["-W", "-f=${Package}\t${Version}\t${binary:Summary}\n"],
+        &["-W", "-f=${db:Status-Status}\t${Package}\t${Version}\t${binary:Summary}\n"],
     ) else {
         return map;
     };
     for line in raw.lines() {
+        let Some(line) = line.strip_prefix("installed\t") else { continue };
         let mut parts = line.splitn(3, '\t');
         if let (Some(name), Some(ver), Some(summary)) = (parts.next(), parts.next(), parts.next())
             && !name.is_empty()
@@ -482,6 +486,9 @@ pub fn manual_apt_packages() -> HashSet<String> {
         .map(str::to_owned)
         .collect()
 }
+
+mod discovery;
+pub use discovery::package_details;
 
 pub fn browse_catalog(category: &str, query: &str) -> Vec<CatalogEntry> {
     let installed = installed_apt_packages();
@@ -528,8 +535,33 @@ pub fn browse_catalog(category: &str, query: &str) -> Vec<CatalogEntry> {
         });
     }
 
-    if !needle.is_empty() {
-        if let Some(raw) = cmd_stdout("apt-cache", &["search", "--names-only", &needle]) {
+    if category != "Flatpak" {
+        for app in discovery::desktop_apps().iter() {
+            if (category != "All" && category != app.category)
+                || (!needle.is_empty() && !app.id.contains(&needle)
+                    && !app.summary.to_ascii_lowercase().contains(&needle))
+                || !seen_apt.insert(app.id.clone())
+            {
+                continue;
+            }
+            let mut item = app.clone();
+            if let Some((version, _)) = installed.get(&item.id) {
+                item.installed = true;
+                item.version.clone_from(version);
+            }
+            results.push(item);
+        }
+    }
+
+    if category == "All" && !needle.is_empty() {
+        let pattern = needle.chars().fold(String::new(), |mut pattern, c| {
+            if r"\.^$*+?()[]{}|".contains(c) {
+                pattern.push('\\');
+            }
+            pattern.push(c);
+            pattern
+        });
+        if let Some(raw) = cmd_stdout("apt-cache", &["search", "--names-only", "--", &pattern]) {
             for (pkg, summary) in parse_apt_cache_search(&raw) {
                 if seen_apt.contains(&pkg) || !is_valid_apt_package(&pkg) {
                     continue;
@@ -550,37 +582,36 @@ pub fn browse_catalog(category: &str, query: &str) -> Vec<CatalogEntry> {
                     installed: is_inst,
                     protected: is_protected_package(&pkg),
                 });
-                if results.len() >= 60 {
-                    break;
-                }
             }
         }
+    }
 
+    if category == "Flatpak" || (category == "All" && !needle.is_empty()) {
         let remotes = list_flatpak_remotes();
         if !remotes.is_empty() {
             let installed_fp: HashSet<String> = list_installed_flatpaks()
                 .into_iter()
                 .map(|app| app.id)
                 .collect();
-            if let Some(raw) = cmd_stdout(
-                "flatpak",
-                &[
-                    "search",
-                    "--columns=application,name,description,version,remotes",
-                    &needle,
-                ],
-            ) {
+            let columns = "--columns=application,name,description,version,origin";
+            if let Some(raw) = cmd_stdout("flatpak", &["remote-ls", "--system", "--cached", "--app", columns]) {
                 for mut app in parse_flatpak_search(&raw) {
-                    app.installed = installed_fp.contains(&app.id);
-                    results.push(app);
-                    if results.len() >= 80 {
-                        break;
+                    if needle.is_empty() || [&app.title, &app.id, &app.summary].iter()
+                        .any(|s| s.to_ascii_lowercase().contains(&needle)) {
+                        app.installed = installed_fp.contains(&app.id);
+                        results.push(app);
                     }
                 }
             }
         }
     }
 
+    if !needle.is_empty() {
+        results.sort_by_cached_key(|app| {
+            let name = app.title.to_ascii_lowercase();
+            (app.id != needle && name != needle, !app.id.starts_with(&needle) && !name.starts_with(&needle))
+        });
+    }
     results
 }
 
@@ -903,34 +934,7 @@ fn check_output(program: &str, args: &[&str]) -> Result<String, String> {
 
 pub fn list_pending_updates() -> Result<Vec<UpgradablePkg>, String> {
     let raw = check_output("apt-get", &["-s", "--with-new-pkgs", "-o", "Debug::NoLocking=true", "upgrade"])?;
-    let mut updates = parse_apt_upgradable(&raw);
-    if !list_flatpak_remotes().is_empty() {
-        let raw = check_output(
-            "flatpak",
-            &[
-                "remote-ls",
-                "--system",
-                "--updates",
-                "--columns=application,version,origin",
-            ],
-        )?;
-        for line in raw.lines() {
-            let cols: Vec<&str> = line.split('\t').collect();
-            let Some(app_id) = cols.first().map(|s| s.trim()).filter(|s| !s.is_empty()) else {
-                continue;
-            };
-            updates.push(UpgradablePkg {
-                name: app_id.to_owned(),
-                current_version: "installed".to_owned(),
-                candidate_version: cols.get(1).map(|s| s.trim()).unwrap_or("update").to_owned(),
-                origin: cols.get(2).map(|s| s.trim()).unwrap_or("flatpak").to_owned(),
-                is_security: false,
-                is_gyos: false,
-                source: SourceKind::Flatpak,
-            });
-        }
-    }
-    Ok(updates)
+    Ok(parse_apt_upgradable(&raw))
 }
 
 pub fn parse_apt_upgradable(raw: &str) -> Vec<UpgradablePkg> {

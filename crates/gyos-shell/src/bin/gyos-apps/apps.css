@@ -1,12 +1,14 @@
 .workspace { background: @gy_canvas; color: @gy_ink; }
 .workspace .toolbar { padding: 8px 16px; background: @gy_header; border-bottom: 1px solid @gy_divider; }
 .workspace .heading { font-size: 1.48em; font-weight: bold; margin-bottom: 4px; }
-.workspace .page { padding: 20px 24px; }
+.workspace .page { padding: 16px 20px; }
 .workspace .status { background: @gy_header; color: @gy_quiet; padding: 8px 18px; }
 .workspace button, .workspace entry, .workspace .card {
   background: @gy_control; color: @gy_ink; border: 1px solid @gy_outline; border-radius: 8px;
   padding: 6px 12px; box-shadow: none; text-shadow: none;
 }
+.workspace button, .workspace .pill { border: none; }
+.workspace button:active { background: alpha(@gy_accent, 0.2); }
 .workspace .card { padding: 12px 16px; background: @gy_surface; border-color: @gy_divider; }
 .workspace button:hover, .workspace row:hover { background: @gy_hover; }
 .workspace button:checked, .workspace row:selected {
@@ -14,9 +16,9 @@
 }
 .workspace list { background: @gy_surface; color: @gy_ink; }
 .workspace row { padding: 10px 16px; }
-.workspace stacksidebar { min-width: 192px; background: @gy_header; }
-.workspace stacksidebar row { margin: 2px 8px; padding: 10px 12px; border-radius: 7px; }
-.workspace stacksidebar row:selected { background: alpha(@gy_accent, 0.13); color: @gy_ink; box-shadow: inset 3px 0 @gy_accent; }
+.workspace stacksidebar { min-width: 160px; background: @gy_header; }
+.workspace stacksidebar row { margin: 2px 8px; padding: 7px 12px; border-radius: 7px; }
+.workspace stacksidebar row:selected { background: alpha(@gy_accent, 0.13); color: @gy_ink; box-shadow: none; }
 .workspace textview, .workspace textview text { background: @gy_canvas; color: @gy_ink; caret-color: @gy_accent; }
 .workspace textview text selection { background: @gy_accent; color: @gy_on_accent; }
 .workspace .muted { color: @gy_quiet; }
@@ -53,11 +55,16 @@
 .workspace .places { background: @gy_header; padding: 12px 8px; min-width: 144px; }
 .workspace .places button { background: transparent; border-color: transparent; padding: 8px; }
 .workspace .places button:hover { background: @gy_hover; }
-.workspace .places button:checked { color: @gy_ink; background: alpha(@gy_accent, 0.13); box-shadow: inset 3px 0 @gy_accent; }
+.workspace .places button:checked { color: @gy_ink; background: alpha(@gy_accent, 0.13); box-shadow: none; }
 .workspace .places searchentry { margin: 0 0 8px; }
 .workspace .catalog flowboxchild { padding: 4px; }
-.workspace .catalog .card { padding: 12px; }
-.workspace .catalog .card:hover { border-color: @gy_outline; }
+.workspace .catalog .card { padding: 14px; border: none; border-radius: 12px; }
+.workspace .catalog .muted { font-size: 0.9em; }
+.workspace .store-search { padding: 12px 20px 0; }
+.workspace .store-search searchentry { background: @gy_surface; color: @gy_ink; padding: 6px 12px; border-radius: 9px; }
+.workspace .shelf { font-size: 1.2em; font-weight: bold; margin: 4px; }
+.workspace.page { padding: 20px; }
+.workspace .catalog .card:hover { background: mix(@gy_surface, @gy_hover, 0.4); }
 .workspace .category { padding: 4px 8px; }
 .workspace .app-mark { padding: 6px; border-radius: 10px; color: white; }
 .workspace .app-mark.blue { background: linear-gradient(160deg, #519be0, #304997); }

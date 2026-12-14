@@ -12,7 +12,7 @@ fn preview() {
     let prefs = gio::Settings::new("org.gyos.Desktop");
     let dir = std::env::var("GYOS_PREVIEW").unwrap();
     for mode in [
-        "network", "personal", "software", "monitor", "files", "bloom", "activity",
+        "network", "personal", "software", "updates", "monitor", "files", "bloom", "activity",
     ] {
         if let Ok(only) = std::env::var("GYOS_PREVIEW_ONLY")
             && mode != only
@@ -40,7 +40,7 @@ fn preview() {
         win.set_child(Some(&root));
         gyos_shell::install(&win, &prefs, include_str!("apps.css"), false);
         if mode == "activity" {
-            toolbar(&root, "Software Updater");
+            toolbar(&root, "System Updates");
             let body = gtk::Box::new(gtk::Orientation::Vertical, 8);
             body.add_css_class("page");
             body.set_vexpand(true);
@@ -68,6 +68,8 @@ exit 100";
         } else if mode == "bloom" {
             gyos_shell::install(&win, &prefs, include_str!("../../shell.css"), false);
             root.append(&gyos_shell::wallpaper::scene("bloom"));
+        } else if mode == "updates" {
+            updates::build(&root);
         } else if mode == "software" {
             software::build(&win, &root, None);
         } else if mode == "monitor" {

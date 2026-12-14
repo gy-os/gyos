@@ -1,3 +1,4 @@
+button { border: none; background-image: none; background-clip: border-box; box-shadow: none; text-shadow: none; }
 button, row, switch, entry {
   transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
 }
@@ -15,5 +16,5 @@ popover > contents { background: @gy_surface; color: @gy_ink; border-color: @gy_
 button:disabled { opacity: 0.65; }
 button image { margin: 0; padding: 0; }
 button:active { transition-duration: 65ms; }
-button, .card, row { transition: background-color 140ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out, transform 120ms ease-out; }
-button:active:not(:disabled) { transform: scale(0.97); }
+button, .card, row { transition: background-color 140ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out; }
+button:active:not(:disabled) { background-color: @gy_hover; }

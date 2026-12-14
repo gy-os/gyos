@@ -107,6 +107,8 @@ window.greeter-root {
   color: #fafafa;
   border: 1px solid #27272a;
 }
+.greeter-root button { border: none; box-shadow: none; background-image: none; }
+.greeter-root button:focus-visible { outline: 2px solid #fafafa; }
 "#;
 
 #[derive(Clone, Debug, PartialEq, Eq)]

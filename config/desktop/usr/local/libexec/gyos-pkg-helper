@@ -1,5 +1,5 @@
 #!/bin/sh
-# Minimal privileged package helper for GYos Software and Software Updater.
+# Minimal privileged package helper for GYos App Store and System Updates.
 # Only strictly validated APT and Flatpak subcommands are permitted.
 set -eu
 
@@ -61,7 +61,7 @@ validate_command() {
     cmd=${1:-}
     shift || true
     case "$cmd" in
-        refresh|upgrade|upgrade-gyos|flatpak-add-flathub)
+        refresh|refresh-system|flatpak-update|upgrade|upgrade-gyos|flatpak-add-flathub)
             [ "$#" -eq 0 ] || { echo "Unexpected arguments for $cmd." >&2; return 2; }
             ;;
         set-channel)
@@ -152,6 +152,9 @@ if [ "$progress" = yes ]; then
 fi
 
 case "$cmd" in
+    refresh-system)
+        run_apt -o APT::Update::Error-Mode=any update
+        ;;
     refresh)
         run_apt -o APT::Update::Error-Mode=any update
         if [ -x /usr/bin/flatpak ] && [ -n "$(flatpak remotes --system --columns=name 2>/dev/null || true)" ]; then
@@ -175,6 +178,8 @@ case "$cmd" in
         ;;
     upgrade)
         run_apt upgrade -y --with-new-pkgs
+        ;;
+    flatpak-update)
         if [ -x /usr/bin/flatpak ] && [ -n "$(flatpak remotes --system --columns=name 2>/dev/null || true)" ]; then
             flatpak update --system -y --noninteractive
         fi

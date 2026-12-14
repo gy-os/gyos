@@ -156,7 +156,15 @@ fn show_task_menu(
     pop.popup();
 }
 
-fn make_task_button(
+pub fn icon_size(prefs: &gio::Settings) -> i32 {
+    match prefs.string("taskbar-size").as_str() {
+        "compact" => 20,
+        "large" => 28,
+        _ => 24,
+    }
+}
+
+pub fn make_task_button(
     icon: gtk::Image,
     label_text: Option<&str>,
     tooltip: &str,
@@ -180,12 +188,25 @@ fn make_task_button(
     inner.set_valign(gtk::Align::Center);
     inner.append(&icon);
     if let Some(text) = label_text {
+        btn.add_css_class("labelled");
         let lbl = gtk::Label::new(Some(text));
         lbl.set_ellipsize(gtk::pango::EllipsizeMode::End);
         lbl.set_max_width_chars(18);
         inner.append(&lbl);
     }
-    btn.set_child(Some(&inner));
+    if running {
+        let overlay = gtk::Overlay::new();
+        overlay.set_child(Some(&inner));
+        let indicator = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        indicator.add_css_class("indicator");
+        indicator.set_halign(gtk::Align::Center);
+        indicator.set_valign(gtk::Align::End);
+        indicator.set_can_target(false);
+        overlay.add_overlay(&indicator);
+        btn.set_child(Some(&overlay));
+    } else {
+        btn.set_child(Some(&inner));
+    }
     btn
 }
 
@@ -268,11 +289,7 @@ impl Taskbar {
         }
 
         let show_labels = self.prefs.boolean("taskbar-labels");
-        let icon_size = match self.prefs.string("taskbar-size").as_str() {
-            "compact" => 22,
-            "large" => 32,
-            _ => 28,
-        };
+        let icon_size = icon_size(&self.prefs);
         let pinned: Vec<String> = self
             .prefs
             .strv("pinned-apps")

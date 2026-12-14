@@ -746,14 +746,14 @@ pub fn build(win: &Window, root: &gtk::Box, prefs: &gio::Settings, initial_page:
     );
     button(
         &card(&system, "Applications and repositories"),
-        "Software",
+        "App Store",
         || {
             let _ = spawn("software", None);
         },
     );
     button(
         &card(&system, "System and security updates"),
-        "Software Updater",
+        "System Updates",
         || {
             let _ = spawn("updates", None);
         },

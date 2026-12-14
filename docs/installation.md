@@ -21,7 +21,7 @@ The Calamares workflow stays in English and guides through:
 
 ## Live cleanup and installed login
 
-During installation, Calamares purges live-only packages (`calamares`, `live-boot`, `live-boot-initramfs-tools`, `live-boot-doc`, `live-tools`, QML/Qt6 Quick/SVG plugins, `x11-xserver-utils`, `squashfs-tools`) while retaining permanent system, desktop, and graphics packages (`system.list.chroot`, `desktop.list.chroot`, `graphics.list.chroot`), including **Software**, **Software Updater**, `flatpak`, `mate-polkit`, `nftables`, `zram-tools`, and `gyos-screenshot`.
+During installation, Calamares purges live-only packages (`calamares`, `live-boot`, `live-boot-initramfs-tools`, `live-boot-doc`, `live-tools`, QML/Qt6 Quick/SVG plugins, `x11-xserver-utils`, `squashfs-tools`) while retaining permanent system, desktop, and graphics packages (`system.list.chroot`, `desktop.list.chroot`, `graphics.list.chroot`), including **App Store**, **System Updates**, `flatpak`, `mate-polkit`, `nftables`, `zram-tools`, and `gyos-screenshot`.
 
 `/usr/local/libexec/gyos-postinstall` runs inside the target chroot (`shellprocess@gyos-cleanup`) to:
 

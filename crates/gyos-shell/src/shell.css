@@ -30,16 +30,16 @@
 .taskbar { background: transparent; padding: 3px 8px; color: @gy_ink; }
 .taskbar .dock {
   background: alpha(@gy_bar, 0.84);
-  border: 1px solid alpha(@gy_ink, 0.16);
-  border-radius: 15px;
-  padding: 4px;
-  box-shadow: inset 0 1px alpha(white, 0.07), 0 2px 6px alpha(black, 0.14);
+  border: none;
+  border-radius: 12px;
+  padding: 3px;
+  box-shadow: 0 2px 4px alpha(black, 0.14);
 }
 .taskbar button, .launcher .pin, .launcher .power-bar button {
   background: transparent;
   color: @gy_ink;
   box-shadow: none;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 10px;
   padding: 4px;
   min-height: 26px;
@@ -47,15 +47,23 @@
 }
 .taskbar button:hover, .launcher .pin:hover, .launcher .power-bar button:hover {
   background: alpha(@gy_ink, 0.1);
-  border-color: alpha(@gy_ink, 0.08);
+
 }
-.taskbar .task-btn.running { box-shadow: inset 0 -2px alpha(@gy_ink, 0.45); }
-.taskbar .task-btn.active {
-  background: alpha(@gy_accent, 0.16);
-  box-shadow: inset 0 -3px @gy_accent;
+.taskbar button { padding: 5px; min-width: 20px; min-height: 20px; border-radius: 9px; }
+.taskbar .labelled { padding: 5px 9px; }
+.taskbar .task-btn.running { padding-bottom: 0; padding-top: 0; }
+.taskbar .task-btn.running overlay { min-height: 30px; }
+.taskbar .indicator {
+  background: alpha(@gy_ink, 0.6);
+  min-height: 3px;
+  min-width: 7px;
+  margin-bottom: 1px;
+  border-radius: 2px;
 }
+.taskbar .task-btn.active { background: alpha(@gy_accent, 0.16); }
+.taskbar .active .indicator { background: @gy_accent; min-width: 18px; }
 .taskbar .start:hover { background: alpha(@gy_accent, 0.18); }
-.clock { font-variant-numeric: tabular-nums; padding: 0 8px; font-weight: 500; }
+.clock { font-variant-numeric: tabular-nums; padding: 0 5px; font-weight: 500; }
 .launcher { padding: 18px; }
 .launcher .pin { padding: 8px 4px; font-size: 0.94em; }
 .launcher .section { margin: 4px 8px; font-weight: bold; }
@@ -125,3 +133,4 @@
   padding: 8px 10px;
 }
 .muted { color: @gy_quiet; font-size: 0.9em; }
+.panel button, .launcher .cat-pill, .launcher row:selected { border: none; box-shadow: none; }

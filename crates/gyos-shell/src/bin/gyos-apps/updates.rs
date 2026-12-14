@@ -27,7 +27,7 @@ fn clear_box(container: &gtk::Box) {
 }
 
 pub fn build(root: &gtk::Box) {
-    let bar = toolbar(root, "Software Updater");
+    let bar = toolbar(root, "System Updates");
     let state = Rc::new(RefCell::new(UpdateState {
         busy: false,
         stale_index: false,
@@ -318,7 +318,7 @@ pub fn build(root: &gtk::Box) {
             let refresh_view = refresh_view.clone();
             glib::spawn_future_local(async move {
                 let ok = activity.run(&args, &summary).await;
-                if matches!(args[0].as_str(), "refresh" | "set-channel") {
+                if matches!(args[0].as_str(), "refresh-system" | "set-channel") {
                     state.borrow_mut().stale_index = !ok;
                 }
                 state.borrow_mut().busy = false;
@@ -367,8 +367,8 @@ pub fn build(root: &gtk::Box) {
         let op = run_op.clone();
         button(&bar, "Check for updates", move || {
             op(
-                vec!["refresh".to_owned()],
-                "Checking Debian, GYos, and Flatpak repositories for updates…".to_owned(),
+                vec!["refresh-system".to_owned()],
+                "Checking Debian and GYos repositories for updates…".to_owned(),
             );
         });
     }
@@ -382,9 +382,7 @@ pub fn build(root: &gtk::Box) {
         });
         bar.append(&install_btn);
     }
-    button(&bar, "Open Software", || {
-        let _ = spawn("software", None);
-    });
+
 
     refresh_view();
 }

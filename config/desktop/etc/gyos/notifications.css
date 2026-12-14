@@ -9,3 +9,4 @@
   background: #294354;
   color: #e9f1f8;
 }
+.control-center button, .notification button { border: none; box-shadow: none; }

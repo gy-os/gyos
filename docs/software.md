@@ -1,10 +1,10 @@
 # Software and updates
 
-GYos 0.8.0 provides native GTK4 **Software** and **Software Updater** applications built inside `gyos-apps` on top of Debian Trixie APT, Flatpak, XDG Desktop Portals, and polkit. No separate root GUI process, browser runtime, or telemetry service is used.
+GYos 1.4.0 provides native GTK4 **App Store** and **System Updates** applications built inside `gyos-apps` on top of Debian Trixie APT, Flatpak, XDG Desktop Portals, and polkit. No separate root GUI process, browser runtime, or telemetry service is used.
 
 ## Live package activity in 1.3.1
 
-Software and Software Updater show the current operation, elapsed time and a live log. APT percentages refer to the current download or package phase. The bar pulses when the tool supplies no percentage. A finished download may be followed by unpacking and configuration. Wait for the process to finish before restarting.
+App Store and System Updates show the current operation, elapsed time and a live log. APT percentages refer to the current download or package phase. The bar pulses when the tool supplies no percentage. A finished download may be followed by unpacking and configuration. Wait for the process to finish before restarting.
 
 The window stays open during an operation. Expand **Activity log** for details or use **Copy log** to copy recent output. The log retains up to 1,200 lines and resets on the next operation. Check for local file names or private repository addresses before sharing it. A failure keeps the log open and displays the cause, exit status when available and a recovery suggestion. A failed refresh marks cached results as potentially incomplete.
 
@@ -18,23 +18,23 @@ sudo apt update && sudo apt install --only-upgrade gyos-desktop gyos-shell
 
 Save your work and restart from Start. The command above can go directly to the latest Stable packages. On 1.2.2 or later you can use **Update GYos** and **Restart now**. Live progress appears when you next launch the updated apps. The update installs desktop files and binaries through APT. Changes to live boot media and installer-only files require a future ISO.
 
-Software refreshes missing or stale package lists on demand for catalog installations. The catalog installs Debian's `firefox-esr`. After refreshing Stable, `sudo apt install firefox` also works through the optional `gyos-firefox-esr` provider. Browser updates come from Debian. Hover over an installation failure to read the full output.
+App Store refreshes missing or stale package lists on demand for catalog installations. The catalog installs Debian's `firefox-esr`. After refreshing Stable, `sudo apt install firefox` also works through the optional `gyos-firefox-esr` provider. Browser updates come from Debian. Expand Activity log to read the full output.
 
 ## Applications
 
-### Software (`org.gyos.software.desktop`)
+### App Store (`org.gyos.software.desktop`)
 
-Open **Software** from Start or from **Settings -> System -> Software**. It offers three views:
+Open **App Store** from Start or **Settings → System**. Use **Install .deb…** to inspect and install a local package.
 
-- **Browse**: Displays a curated catalog of Debian Trixie applications across categories (`All`, `Internet`, `Productivity`, `Graphics & Media`, `Development`, `Utilities`), lets you click **Install .deb…** or open local `.deb` packages directly from Files (`application/vnd.debian.binary-package`) to inspect `Package`, `Version`, `Architecture`, and `Description` via `dpkg-deb --show`, and performs live `apt-cache search` (and `flatpak search` when Flatpak remotes are enabled). Curated items can be browsed offline; refreshing the index fetches current package lists.
-- **Installed**: Lists user-selected APT packages (`apt-mark showmanual` + `dpkg-query`) and installed system Flatpak applications (`flatpak list --system --app`). Non-protected entries can be removed directly, while core desktop and system packages (such as `gyos-shell`, `systemd`, `apt`, `dpkg`, `labwc`, `greetd`, `grub*`, and `linux-image-*`) are marked **Protected** and cannot be removed from the GUI.
+- **Discover** starts with offline picks. Refresh the index to browse graphical programs from Debian package tags. Choose a category, open **Details** for a full description when available, or select **Show more** for the next 24 entries. Search **All** to include other APT packages and enabled system Flatpak remotes.
+- **Installed** includes **Update Flatpak apps** when system remotes are configured. It lists user-selected APT packages (`apt-mark showmanual` + `dpkg-query`) and installed system Flatpak applications (`flatpak list --system --app`). Non-protected entries can be removed directly, while core desktop and system packages (such as `gyos-shell`, `systemd`, `apt`, `dpkg`, `labwc`, `greetd`, `grub*`, and `linux-image-*`) are marked **Protected** and cannot be removed from the GUI.
 - **Sources**: Reads `/etc/apt/sources.list` and `/etc/apt/sources.list.d/*.list`/`.sources` (classic and deb822 formats), displays repository URIs, suites, components, and keyring signatures, and lists configured Flatpak remotes. Flathub is **opt-in and disabled by default** so no third-party repository is queried unless the user clicks **Enable Flathub (Flatpak)**.
 
-### Software Updater (`org.gyos.updates.desktop`)
+### System Updates (`org.gyos.updates.desktop`)
 
-Open **Software Updater** from Start, from the **Software** toolbar, or from **Settings -> System -> Software Updater**:
+Open **System Updates** from Start or **Settings → System**.
 
-- Checks pending Debian APT upgrades via `apt-get -s --with-new-pkgs` and Flatpak updates when remotes exist.
+- Checks GYos and Debian packages using APT. Flatpak remotes are handled independently by App Store.
 - Prioritizes **GYos System Updates** (`gyos-shell`, `gyos-desktop`) with a dedicated **Update GYos** action (`pkexec gyos-pkg-helper upgrade-gyos`) ahead of Debian **Security updates** (`trixie-security`) and general **System and application updates**.
 - Includes a **GYos update channel** selector supporting **Stable (GitHub Pages)** (`trixie` at `https://gy-os.github.io/gyos`), **Dev (GitHub Pages)** (`trixie-dev`), and **Local Dev Server** (`http://10.0.2.2:8088` or custom local HTTP URL).
 - Displays the active channel, last `/var/lib/apt/lists` refresh timestamp, and reboot notice when `/var/run/reboot-required` is present, streaming command output into the activity log.
@@ -55,6 +55,6 @@ GUI applications run unprivileged as the desktop user. Privileged package mutati
 
 `/usr/local/libexec/gyos-pkg-helper` rejects arbitrary shell flags or malformed identifiers before checking `id -u == 0`:
 
-- Only allowlisted subcommands (`refresh`, `install`, `install-deb`, `remove`, `upgrade`, `upgrade-gyos`, `set-channel`, `flatpak-add-flathub`, `flatpak-remove-remote`, `flatpak-install`, `flatpak-remove`, and `check-args` for dry validation) are accepted.
+- Only allowlisted subcommands (`refresh`, `refresh-system`, `flatpak-update`, `install`, `install-deb`, `remove`, `upgrade`, `upgrade-gyos`, `set-channel`, `flatpak-add-flathub`, `flatpak-remove-remote`, `flatpak-install`, `flatpak-remove`, and `check-args` for dry validation) are accepted.
 - APT package names must match `^[a-z0-9][a-z0-9+.-]{1,127}$`; local `.deb` paths passed to `install-deb` must be absolute `*.deb` paths free of traversal or unsafe characters; `set-channel` restricts URLs to validated `http://` or `https://` targets free of traversal (`..`) and shell metacharacters; protected system packages (including `gyos-shell`, `gyos-desktop`, `thunar`, `xfce4-terminal`, `wlr-randr`, and `swaylock`) cannot be passed to `remove`.
 - Flatpak remote names must match `^[a-z0-9][a-z0-9_-]{0,63}$` and Flatpak application IDs must match `^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}$`.

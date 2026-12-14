@@ -31,7 +31,7 @@ fn clear_box(container: &gtk::Box) {
 }
 
 pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
-    let bar = toolbar(root, "Software");
+    let bar = toolbar(root, "App Store");
     let state = Rc::new(RefCell::new(State {
         category: "All".to_owned(),
         browse_query: String::new(),
@@ -51,14 +51,17 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
     layout.append(&nav);
     layout.append(&stack);
 
-    let browse_page = page(&stack, "browse", "Browse");
+    let discover = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    stack.add_titled(&discover, Some("browse"), "Discover");
+    let browse_page = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    browse_page.add_css_class("page");
     let installed_page = page(&stack, "installed", "Installed");
     let sources_page = page(&stack, "sources", "Sources");
 
     let activity = activity::Activity::new(root);
     let catalog_status = label("");
     catalog_status.add_css_class("muted");
-    browse_page.append(&catalog_status);
+    catalog_status.set_label("Loading applications…");
 
     if is_live_session() {
         let note = wrapped_label(
@@ -69,24 +72,25 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
     }
 
     let local_deb_box = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    local_deb_box.set_visible(initial_file.is_some());
     browse_page.append(&local_deb_box);
 
     // Browse controls
     let search_bar = row();
     let search = gtk::SearchEntry::new();
     search.set_hexpand(true);
-    search.set_placeholder_text(Some("Search Debian APT and Flatpak applications..."));
+    search.set_placeholder_text(Some("Search apps and packages"));
+    search_bar.add_css_class("store-search");
     search_bar.append(&search);
-    browse_page.append(&search_bar);
-
-    let cats = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    let category_scroll = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Automatic)
-        .vscrollbar_policy(gtk::PolicyType::Never)
-        .child(&cats).build();
-    browse_page.append(&category_scroll);
+    let cats = gtk::DropDown::from_strings(CATEGORIES);
+    cats.set_tooltip_text(Some("Filter by category"));
+    search_bar.append(&cats);
+    discover.append(&search_bar);
+    scroll(&discover, &browse_page);
     let browse_list = gtk::Box::new(gtk::Orientation::Vertical, 8);
     browse_page.append(&browse_list);
+    discover.append(&catalog_status);
+    catalog_status.add_css_class("status");
 
     // Installed controls
     let inst_filter = gtk::SearchEntry::new();
@@ -133,6 +137,14 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
         })
     };
 
+    let update_apps = gtk::Button::with_label("Update Flatpak apps");
+    update_apps.set_visible(false);
+    installed_page.insert_child_after(&update_apps, Some(&inst_filter));
+    update_apps.connect_clicked({
+        let op = run_op.clone();
+        move |_| op(vec!["flatpak-update".into()], "Updating Flatpak applications…".into())
+    });
+
     let populate_browse = {
         let generation = Rc::new(std::cell::Cell::new(0_u64));
         let state = state.clone();
@@ -146,6 +158,9 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
             let browse_list = browse_list.clone();
             let catalog_status = catalog_status.clone();
             let generation = generation.clone();
+            let home = cat == "All" && q.trim().is_empty();
+            let flatpak = cat == "Flatpak";
+            catalog_status.set_label("Loading applications…");
             let current = generation.get().wrapping_add(1);
             generation.set(current);
             let run_op = run_op.clone();
@@ -169,23 +184,26 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
                     hint.add_css_class("muted");
                     browse_list.append(&hint);
                 }
-                if entries.is_empty() {
-                    browse_list.append(&label("No matching applications found."));
-                } else {
-                    let grid = gtk::FlowBox::builder().homogeneous(true)
-                        .min_children_per_line(1).max_children_per_line(6)
-                        .selection_mode(gtk::SelectionMode::None).build();
-                    grid.add_css_class("catalog");
-                    for item in &entries {
-                        grid.insert(&entry_card(item, &run_op, true), -1);
-                    }
-                    browse_list.append(&grid);
+                let total = entries.len();
+                if let Some(scroll) = browse_list.ancestor(gtk::ScrolledWindow::static_type())
+                    .and_downcast::<gtk::ScrolledWindow>() {
+                    scroll.vadjustment().set_value(0.);
                 }
-                catalog_status.set_label(&format!(
-                    "Showing {} entries   ·   APT index: {}",
-                    entries.len(),
-                    refreshed
-                ));
+                if entries.is_empty() {
+                    browse_list.append(&wrapped_label(if flatpak {
+                        "No matches. Check your remotes in Sources or refresh the index."
+                    } else { "No matches. Try another category or search all packages." }));
+                } else {
+                    let featured = if home { total.min(6) } else { 0 };
+                    if featured > 0 {
+                        shelf(&browse_list, "Everyday essentials", &entries[..featured], &run_op);
+                    }
+                    if total > featured {
+                        shelf(&browse_list, if home { "Explore more" } else { "Applications" },
+                            &entries[featured..], &run_op);
+                    }
+                }
+                catalog_status.set_label(&format!("{total} results    ·    APT index updated {refreshed}"));
             });
         }
     };
@@ -227,6 +245,7 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
         let sources_list = sources_list.clone();
         let run_op = run_op.clone();
         move || {
+            let update_apps = update_apps.clone();
             let sources_actions = sources_actions.clone();
             let sources_list = sources_list.clone();
             let run_op = run_op.clone();
@@ -236,6 +255,7 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
                         .await
                         .unwrap_or_default();
 
+                update_apps.set_visible(!remotes.is_empty());
                 clear_box(&sources_actions);
                 let has_flathub = remotes.iter().any(|r| r.name == "flathub");
                 let op = run_op.clone();
@@ -331,6 +351,7 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
         let run_op = run_op.clone();
         Rc::new(move || {
             clear_box(&local_deb_box);
+            local_deb_box.set_visible(selected_deb.borrow().is_some());
             let Some(path) = selected_deb.borrow().clone() else {
                 return;
             };
@@ -444,38 +465,16 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
             );
         });
     }
-    button(&bar, "Software Updater", || {
-        let _ = spawn("updates", None);
-    });
-
-    // Category buttons
-    let cat_buttons: Rc<RefCell<Vec<(String, gtk::ToggleButton)>>> = Rc::new(RefCell::new(Vec::new()));
-    for &cat in CATEGORIES {
-        let btn = gtk::ToggleButton::with_label(cat);
-        btn.add_css_class("category");
-        if cat == "All" {
-            btn.set_active(true);
-        }
-        cats.append(&btn);
-        cat_buttons.borrow_mut().push((cat.to_owned(), btn.clone()));
-
+    {
         let state = state.clone();
         let pb = populate_browse.clone();
-        let all_btns = cat_buttons.clone();
-        btn.connect_toggled(move |this| {
-            if !this.is_active() {
-                return;
+        cats.connect_selected_notify(move |dropdown| {
+            if let Some(cat) = CATEGORIES.get(dropdown.selected() as usize) {
+                state.borrow_mut().category = (*cat).to_owned();
+                pb();
             }
-            for (name, other) in all_btns.borrow().iter() {
-                if name != cat {
-                    other.set_active(false);
-                }
-            }
-            state.borrow_mut().category = cat.to_owned();
-            pb();
         });
     }
-
     {
         let state = state.clone();
         let pb = populate_browse.clone();
@@ -495,7 +494,6 @@ pub fn build(win: &Window, root: &gtk::Box, initial_file: Option<PathBuf>) {
 
     render_local_deb();
     refresh_all();
-    let _ = pkg::is_valid_flatpak_id("org.gyos.placeholder");
 }
 
 fn entry_card(item: &CatalogEntry, run_op: &Rc<dyn Fn(Vec<String>, String)>, tile: bool) -> gtk::Box {
@@ -529,7 +527,7 @@ fn entry_card(item: &CatalogEntry, run_op: &Rc<dyn Fn(Vec<String>, String)>, til
     info.append(&desc);
     if tile {
         card.set_orientation(gtk::Orientation::Vertical);
-        card.set_width_request(156);
+        card.set_width_request(190);
         let fallback = match item.id.as_str() {
             "firefox-esr" => "web-browser-symbolic",
             "thunderbird" => "mail-unread-symbolic",
@@ -539,6 +537,8 @@ fn entry_card(item: &CatalogEntry, run_op: &Rc<dyn Fn(Vec<String>, String)>, til
             "audacity" => "audio-x-generic-symbolic",
             "gnome-calculator" => "accessories-calculator-symbolic",
             _ => match item.category.as_str() {
+            "Games" => "applications-games-symbolic",
+            "Education" => "accessories-dictionary-symbolic",
             "Internet" => "web-browser-symbolic",
             "Productivity" => "x-office-document-symbolic",
             "Development" => "utilities-terminal-symbolic",
@@ -552,31 +552,35 @@ fn entry_card(item: &CatalogEntry, run_op: &Rc<dyn Fn(Vec<String>, String)>, til
         if !theme.has_icon(&item.id) {
             icon.add_css_class("app-mark");
             icon.add_css_class(match item.category.as_str() {
-                "Internet" => "blue",
+                "Internet" | "Education" => "blue",
                 "Productivity" => "green",
-                "Graphics & Media" => "amber",
+                "Graphics & Media" | "Games" => "amber",
                 _ => "rose",
             });
         }
-        icon.set_halign(gtk::Align::Start);
-        card.append(&icon);
+        icon.set_valign(gtk::Align::Center);
+        let top = row();
+        top.append(&icon);
         let name = label(&item.title);
         name.add_css_class("section");
-        card.append(&name);
+        name.set_max_width_chars(17);
+        let meta = label(if item.source == SourceKind::Apt { &item.category } else { "Flatpak" });
+        meta.add_css_class("muted");
+        meta.set_max_width_chars(17);
+        let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        text.append(&name);
+        text.append(&meta);
+        top.append(&text);
+        card.append(&top);
         let summary = wrapped_label(&item.summary);
         summary.set_lines(2);
         summary.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        summary.set_max_width_chars(16);
+        summary.set_max_width_chars(22);
         summary.set_vexpand(true);
         summary.set_yalign(0.);
         summary.add_css_class("muted");
         card.append(&summary);
-        let meta = label(&format!("{} · {}", item.source.label(), item.id));
-        meta.set_max_width_chars(16);
-        name.set_max_width_chars(16);
-        meta.add_css_class("muted");
-        card.append(&meta);
-        card.set_tooltip_text(Some(&format!("{}\n{} {}", item.summary, item.id, item.version)));
+        card.set_tooltip_text(Some(&format!("{} · {}\n{}", item.title, item.id, item.summary)));
     } else {
         card.append(&info);
     }
@@ -616,6 +620,80 @@ fn entry_card(item: &CatalogEntry, run_op: &Rc<dyn Fn(Vec<String>, String)>, til
             op(args, format!("Installing {id}…"));
         });
     }
-    card.append(&action_box);
+    if tile {
+        let actions = row();
+        let details = gtk::Button::with_label("Details");
+        let app = item.clone();
+        details.connect_clicked(move |btn| {
+            if let Some(parent) = btn.root().and_downcast::<gtk::Window>() {
+                show_details(&parent, &app);
+            }
+        });
+        actions.append(&details);
+        action_box.set_hexpand(true);
+        actions.append(&action_box);
+        card.append(&actions);
+    } else {
+        card.append(&action_box);
+    }
     card
+}
+
+fn shelf(parent: &gtk::Box, title: &str, entries: &[CatalogEntry], op: &Rc<dyn Fn(Vec<String>, String)>) {
+    let heading = label(title);
+    heading.add_css_class("shelf");
+    parent.append(&heading);
+    let grid = gtk::FlowBox::builder().homogeneous(true)
+        .min_children_per_line(1).max_children_per_line(6)
+        .selection_mode(gtk::SelectionMode::None).build();
+    grid.add_css_class("catalog");
+    parent.append(&grid);
+    let more = gtk::Button::new();
+    parent.append(&more);
+    let entries = entries.to_vec();
+    let offset = std::cell::Cell::new(0);
+    let op = op.clone();
+    more.connect_clicked(move |btn| {
+        let end = (offset.get() + 24).min(entries.len());
+        for item in &entries[offset.get()..end] {
+            grid.insert(&entry_card(item, &op, true), -1);
+        }
+        offset.set(end);
+        btn.set_visible(end < entries.len());
+        btn.set_label(&format!("Show more  ·  {end} of {}", entries.len()));
+    });
+    more.emit_clicked();
+}
+
+fn show_details(parent: &gtk::Window, item: &CatalogEntry) {
+    let win = gtk::Window::builder().transient_for(parent).modal(true)
+        .title("App details").default_width(510).default_height(380).build();
+    let body = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    body.add_css_class("workspace");
+    body.add_css_class("page");
+    win.set_child(Some(&body));
+    let name = wrapped_label(&item.title);
+    name.add_css_class("heading");
+    body.append(&name);
+    let meta = wrapped_label(&format!("{}   ·   {}   ·   {}   {}", item.source.label(), item.id,
+        item.version, if item.installed { "Installed" } else { "" }));
+    meta.set_selectable(true);
+    meta.add_css_class("muted");
+    body.append(&meta);
+    let desc = wrapped_label(&item.summary);
+    desc.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    desc.set_selectable(true);
+    desc.set_yalign(0.);
+    scroll(&body, &desc);
+    let close = gtk::Button::with_label("Close");
+    close.set_halign(gtk::Align::End);
+    close.connect_clicked(glib::clone!(#[weak] win, move |_| win.close()));
+    body.append(&close);
+    win.present();
+    let app = item.clone();
+    glib::spawn_future_local(async move {
+        if let Ok(Some(text)) = gio::spawn_blocking(move || pkg::package_details(&app)).await {
+            desc.set_label(&text);
+        }
+    });
 }

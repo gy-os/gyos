@@ -92,7 +92,7 @@ case "$cmd" in
             nohup gyos-apps updates >/dev/null 2>&1 </dev/null &
             exit 0
         fi
-        pkexec "$helper" refresh
+        pkexec "$helper" refresh-system
         pkexec "$helper" upgrade-gyos
         ;;
     channel)

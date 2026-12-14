@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Software
+Name=App Store
 Comment=Browse, install, and manage applications
 Icon=org.gyos.software
 Exec=gyos-apps software %f

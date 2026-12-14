@@ -26,7 +26,7 @@ Antworte standardmäßig knapp. Behalte technische Details und wichtige Einschr�
 - For routine fixes use focused checks and signed APT packages. Deliver finished updates through GitHub Pages Stable and verify the live feed. Keep source changes on GitHub in sync. Never put signing keys in the repository.
 - Keep installed-system changes in the packages or their upgrade scripts. A change under `config/live` alone only affects future images. Use a new version for each published package pair.
 - Skip ISO builds and VM tests for routine package changes. Keep the BIOS and UEFI TCG requirement for ISO releases. Record scope and limitations in `.brain/`.
-- Stream test output live. Run VMware and QEMU tests visibly on disposable project VMs. The user's main VMware installation “JOS Finale” is for manual testing. Never inject files, install updates, reset or reboot it directly. The user downloads updates through Software Updater and chooses when to restart.
+- Stream test output live. Run VMware and QEMU tests visibly on disposable project VMs. The user's main VMware installation “JOS Finale” is for manual testing. Never inject files, install updates, reset or reboot it directly. The user downloads updates through System Updates and chooses when to restart.
 
 ## Desktop interaction
 
