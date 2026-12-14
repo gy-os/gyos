@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install GYos
+GenericName=System Installer
+Comment=Install GYos onto this computer
+Exec=/usr/local/bin/gyos-installer
+Icon=org.gyos.installer
+Terminal=false
+Categories=System;
+Keywords=install;calamares;setup;gyos;
+StartupWMClass=calamares

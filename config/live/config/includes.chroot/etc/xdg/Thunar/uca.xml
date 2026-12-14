@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+  <action>
+    <icon>utilities-terminal</icon>
+    <name>Open Terminal Here</name>
+    <unique-id>1797214000-1</unique-id>
+    <command>xfce4-terminal --working-directory %f</command>
+    <description>Open a terminal in the selected folder</description>
+    <patterns>*</patterns>
+    <directories/>
+  </action>
+</actions>

@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+test -x /usr/bin/gyos-apps
+test -x /usr/local/bin/gyos-screenshot
+test -x /usr/local/libexec/gyos-pkg-helper
+test -r /usr/share/polkit-1/actions/org.gyos.software.policy
+test -r /etc/nftables.conf
+test -r /etc/sysctl.d/90-gyos-hardening.conf
+test -r /etc/default/zramswap
+test -x /usr/bin/wl-copy
+test -x /usr/bin/slurp
+test -x /usr/bin/flatpak
+test -x /usr/libexec/polkit-mate-authentication-agent-1
+test -x /usr/bin/gyos-greeter-ui
+test -x /usr/bin/thunar
+test -x /usr/bin/xfce4-terminal
+test -x /usr/bin/mousepad
+test -x /usr/bin/pavucontrol
+test -x /usr/bin/wlr-randr
+test -x /usr/bin/swaylock
+test -x /usr/bin/lsusb
+test -x /usr/bin/lspci
+test -r /usr/share/themes/GYos-Dark/openbox-3/themerc
+test -x /usr/bin/calamares
+test -r /etc/calamares/settings.conf
+test -r /etc/calamares/branding/gyos/branding.desc
+if [ -r /etc/calamares/branding/gyos/logo.svg ]; then
+    cp /etc/calamares/branding/gyos/logo.svg /usr/share/icons/hicolor/scalable/apps/calamares.svg
+    install -Dm644 /etc/calamares/branding/gyos/logo.svg /usr/local/share/icons/hicolor/scalable/apps/calamares.svg
+fi
+desktop-file-validate /usr/share/applications/org.gyos.*.desktop
+glib-compile-schemas /usr/share/glib-2.0/schemas
+gsettings list-keys org.gyos.Desktop | grep -qx background
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor
+update-desktop-database /usr/share/applications

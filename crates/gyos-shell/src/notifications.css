@@ -1,0 +1,12 @@
+.control-center, .notification-background .notification {
+  background: @gy_surface;
+  color: @gy_ink;
+  border: 1px solid @gy_outline;
+  border-radius: 12px;
+}
+.control-center button, .notification-background .notification .notification-default-action {
+  background: @gy_control;
+  color: @gy_ink;
+}
+.control-center label, .notification-content label { color: @gy_ink; }
+.control-center switch:checked { background: @gy_accent; }

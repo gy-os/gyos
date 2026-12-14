@@ -1,0 +1,36 @@
+---
+componentName:   gyos
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 920px,620px
+windowPlacement: center
+
+strings:
+    productName:         GYos
+    shortProductName:    GYos
+    version:             1.1.0
+    shortVersion:        1.1.0
+    versionedName:       GYos 1.1.0
+    shortVersionedName:  GYos 1.1.0
+    bootloaderEntryName: GYos
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "logo.svg"
+    productIcon:         "logo.svg"
+    productWelcome:      "welcome.svg"
+
+slideshow:               "show.qml"
+slideshowAPI: 2
+
+style:
+   SidebarBackground:        "#0a0a0a"
+   SidebarText:              "#a1a1aa"
+   SidebarTextCurrent:       "#0a0a0a"
+   SidebarBackgroundCurrent: "#fafafa"
+
+uploadServer:
+    type: "none"

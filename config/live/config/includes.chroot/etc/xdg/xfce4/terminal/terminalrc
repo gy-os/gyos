@@ -1,0 +1,22 @@
+[Configuration]
+FontName=DejaVu Sans Mono 10
+MiscAlwaysShowTabs=FALSE
+MiscBell=FALSE
+MiscBordersDefault=TRUE
+MiscCursorBlinks=TRUE
+MiscDefaultGeometry=100x30
+MiscMenubarDefault=FALSE
+MiscMouseAutohide=FALSE
+MiscToolbarDefault=FALSE
+MiscConfirmClose=TRUE
+MiscHighlightUrls=TRUE
+ScrollingLines=5000
+TitleMode=TERMINAL_TITLE_REPLACE
+TitleInitial=Terminal
+ColorForeground=#fafafa
+ColorBackground=#0a0a0a
+ColorCursor=#fafafa
+ColorSelectionBackground=#3f3f46
+ColorSelection=#fafafa
+ColorPalette=#0a0a0a;#ef4444;#22c55e;#f59e0b;#3b82f6;#a855f7;#06b6d4;#e4e4e7;#52525b;#f87171;#4ade80;#fbbf24;#60a5fa;#c084fc;#22d3ee;#ffffff
+TabActivityColor=#ffffff

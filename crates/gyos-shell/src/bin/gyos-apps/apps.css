@@ -1,0 +1,46 @@
+.workspace { background: @gy_canvas; color: @gy_ink; }
+.workspace .toolbar { padding: 12px 18px; background: @gy_header; border-bottom: 1px solid @gy_divider; }
+.workspace .heading { font-size: 1.48em; font-weight: bold; margin-bottom: 4px; }
+.workspace .page { padding: 20px 24px; }
+.workspace .status { background: @gy_header; color: @gy_quiet; padding: 8px 18px; }
+.workspace button, .workspace entry, .workspace .card {
+  background: @gy_control; color: @gy_ink; border: 1px solid @gy_outline; border-radius: 8px;
+  padding: 6px 12px; box-shadow: none; text-shadow: none;
+}
+.workspace .card { padding: 14px; }
+.workspace button:hover, .workspace row:hover { background: @gy_hover; }
+.workspace button:checked, .workspace row:selected {
+  background: @gy_accent; color: @gy_on_accent;
+}
+.workspace list { background: @gy_surface; color: @gy_ink; }
+.workspace row { padding: 10px 16px; }
+.workspace stacksidebar { min-width: 168px; background: @gy_surface; }
+.workspace stacksidebar row { margin: 3px 8px; padding: 12px; border-radius: 7px; }
+.workspace stacksidebar row:selected { background: @gy_hover; color: @gy_ink; box-shadow: inset 3px 0 @gy_accent; }
+.workspace textview, .workspace textview text { background: @gy_canvas; color: @gy_ink; caret-color: @gy_accent; }
+.workspace textview text selection { background: @gy_accent; color: @gy_on_accent; }
+.workspace .muted { color: @gy_quiet; }
+.workspace .swatch { padding: 4px; border: 2px solid transparent; }
+.workspace .swatch:checked { border-color: @gy_accent; background: @gy_control; color: @gy_ink; }
+.workspace .section { margin-top: 3px; font-weight: bold; }
+.workspace progressbar progress { background: @gy_accent; }
+.workspace progressbar trough { background: @gy_control; }
+.workspace .swatch.obsidian { background: linear-gradient(135deg,#050505,#18181b); color: #fafafa; }
+.workspace .swatch.carbon { background: linear-gradient(135deg,#18181b,#3f3f46); color: #fafafa; }
+.workspace .pill {
+  background: @gy_control; color: @gy_ink; border: 1px solid @gy_outline;
+  border-radius: 999px; padding: 2px 9px; font-size: 0.85em; font-weight: bold;
+}
+.workspace .pill-accent {
+  background: @gy_accent; color: @gy_on_accent; border-color: @gy_accent;
+}
+.workspace .pill-warn {
+  background: #944400; color: #ffffff; border-color: #ffc377;
+}
+.workspace .banner {
+  background: @gy_surface; color: @gy_ink; border: 1px solid @gy_accent;
+  border-radius: 8px; padding: 10px 14px;
+}
+.workspace .log-view {
+  border: 1px solid @gy_outline; border-radius: 8px; padding: 8px;
+}

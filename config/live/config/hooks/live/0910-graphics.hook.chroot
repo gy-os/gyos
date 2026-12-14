@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+chmod 0755 \
+    /usr/local/bin/gyos-session \
+    /usr/local/bin/gyos-greeter \
+    /usr/local/bin/gyos-installer \
+    /usr/local/bin/gyos-screenshot \
+    /usr/local/libexec/gyos-calamares \
+    /usr/local/libexec/gyos-postinstall \
+    /usr/local/libexec/gyos-pkg-helper \
+    /etc/xdg/labwc/autostart
+systemctl enable greetd.service
+systemctl set-default graphical.target

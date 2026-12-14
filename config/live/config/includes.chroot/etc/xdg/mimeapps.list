@@ -1,0 +1,13 @@
+[Default Applications]
+inode/directory=org.gyos.files.desktop;
+text/plain=org.gyos.editor.desktop;
+text/markdown=org.gyos.editor.desktop;
+text/x-log=org.gyos.editor.desktop;
+application/json=org.gyos.editor.desktop;
+image/png=org.gyos.photos.desktop;
+image/jpeg=org.gyos.photos.desktop;
+image/gif=org.gyos.photos.desktop;
+image/bmp=org.gyos.photos.desktop;
+application/zip=xarchiver.desktop;
+application/x-tar=xarchiver.desktop;
+application/vnd.debian.binary-package=org.gyos.software.desktop;

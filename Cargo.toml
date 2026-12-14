@@ -1,0 +1,14 @@
+[workspace]
+members = ["crates/gyos-shell"]
+resolver = "2"
+
+[workspace.package]
+version = "1.1.0"
+edition = "2024"
+license = "MIT"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

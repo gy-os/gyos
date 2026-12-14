@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Comment=Browse folders, open files, and manage local storage
+Icon=org.gyos.files
+Exec=thunar %U
+Categories=System;FileManager;
+Keywords=files;folders;explorer;directories;
+Terminal=false
+MimeType=inode/directory;

@@ -1,0 +1,8 @@
+Acquire::Retries "3";
+Acquire::Languages "none";
+APT::Install-Recommends "false";
+APT::Update::Error-Mode "any";
+Dpkg::Options {
+    "--force-confdef";
+    "--force-confold";
+};

@@ -1,0 +1,148 @@
+#!/bin/sh
+# Minimal privileged package helper for GYos Software and Software Updater.
+# Only strictly validated APT and Flatpak subcommands are permitted.
+set -eu
+
+export LC_ALL=C
+export DEBIAN_FRONTEND=noninteractive
+
+FLATHUB_URL='https://dl.flathub.org/repo/flathub.flatpakrepo'
+
+is_valid_apt_pkg() {
+    printf '%s\n' "$1" | grep -Eq '^[a-z0-9][a-z0-9+.-]{1,127}$'
+}
+
+is_valid_flatpak_remote() {
+    printf '%s\n' "$1" | grep -Eq '^[a-z0-9][a-z0-9_-]{0,63}$'
+}
+
+is_valid_flatpak_id() {
+    printf '%s\n' "$1" | grep -Eq '^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}$'
+}
+
+is_valid_deb_path() {
+    case "$1" in
+        /*) ;;
+        *) return 1 ;;
+    esac
+    case "$1" in
+        *.deb) ;;
+        *) return 1 ;;
+    esac
+    case "$1" in
+        *..*) return 1 ;;
+    esac
+    printf '%s\n' "$1" | grep -Eq '^/[A-Za-z0-9/_.,+@ -]+$'
+}
+
+is_protected_pkg() {
+    case "$1" in
+        gyos-shell|systemd|systemd-sysv|base-files|libc6|apt|dpkg|bash|dash|coreutils|\
+        sudo|polkitd|pkexec|labwc|greetd|gtkgreet|network-manager|dbus|dbus-daemon|\
+        grub-common|grub2-common|grub-pc-bin|grub-efi-amd64-bin|initramfs-tools|\
+        libgtk-4-1|mate-polkit|flatpak|xdg-desktop-portal|xdg-desktop-portal-gtk|\
+        nftables|zram-tools|thunar|xfce4-terminal|wlr-randr|swaylock|linux-image-*|mesa-*)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+validate_command() {
+    cmd=${1:-}
+    shift || true
+    case "$cmd" in
+        refresh|upgrade|flatpak-add-flathub)
+            [ "$#" -eq 0 ] || { echo "Unexpected arguments for $cmd." >&2; return 2; }
+            ;;
+        install)
+            [ "$#" -eq 1 ] || { echo 'Usage: install <package>' >&2; return 2; }
+            is_valid_apt_pkg "$1" || { echo "Invalid APT package name: $1" >&2; return 2; }
+            ;;
+        install-deb)
+            [ "$#" -eq 1 ] || { echo 'Usage: install-deb <absolute-path-to-deb>' >&2; return 2; }
+            is_valid_deb_path "$1" || { echo "Invalid .deb path: $1" >&2; return 2; }
+            ;;
+        remove)
+            [ "$#" -eq 1 ] || { echo 'Usage: remove <package>' >&2; return 2; }
+            is_valid_apt_pkg "$1" || { echo "Invalid APT package name: $1" >&2; return 2; }
+            if is_protected_pkg "$1"; then
+                echo "Refusing to remove protected system package: $1" >&2
+                return 2
+            fi
+            ;;
+        flatpak-remove-remote)
+            [ "$#" -eq 1 ] || { echo 'Usage: flatpak-remove-remote <remote>' >&2; return 2; }
+            is_valid_flatpak_remote "$1" || { echo "Invalid Flatpak remote name: $1" >&2; return 2; }
+            ;;
+        flatpak-install)
+            [ "$#" -eq 2 ] || { echo 'Usage: flatpak-install <remote> <app-id>' >&2; return 2; }
+            is_valid_flatpak_remote "$1" || { echo "Invalid Flatpak remote name: $1" >&2; return 2; }
+            is_valid_flatpak_id "$2" || { echo "Invalid Flatpak application ID: $2" >&2; return 2; }
+            ;;
+        flatpak-remove)
+            [ "$#" -eq 1 ] || { echo 'Usage: flatpak-remove <app-id>' >&2; return 2; }
+            is_valid_flatpak_id "$1" || { echo "Invalid Flatpak application ID: $1" >&2; return 2; }
+            ;;
+        *)
+            echo "Unsupported subcommand: $cmd" >&2
+            return 2
+            ;;
+    esac
+}
+
+if [ "${1:-}" = check-args ]; then
+    shift
+    validate_command "$@"
+    exit 0
+fi
+
+validate_command "$@"
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo 'This helper must run as root via pkexec.' >&2
+    exit 1
+fi
+
+cmd=$1
+shift
+
+case "$cmd" in
+    refresh)
+        apt-get -o APT::Update::Error-Mode=any update
+        if [ -x /usr/bin/flatpak ] && [ -n "$(flatpak remotes --system --columns=name 2>/dev/null || true)" ]; then
+            flatpak update --appstream --system -y --noninteractive || true
+        fi
+        ;;
+    install)
+        apt-get install -y --no-install-recommends -- "$1"
+        ;;
+    install-deb)
+        [ -f "$1" ] || { echo "Package file not found: $1" >&2; exit 2; }
+        apt-get install -y --no-install-recommends -- "$1"
+        ;;
+    remove)
+        apt-get remove -y -- "$1"
+        ;;
+    upgrade)
+        apt-get upgrade -y
+        apt-get autoremove -y
+        if [ -x /usr/bin/flatpak ] && [ -n "$(flatpak remotes --system --columns=name 2>/dev/null || true)" ]; then
+            flatpak update --system -y --noninteractive
+        fi
+        ;;
+    flatpak-add-flathub)
+        flatpak remote-add --if-not-exists --system flathub "$FLATHUB_URL"
+        ;;
+    flatpak-remove-remote)
+        flatpak remote-delete --system --force -- "$1"
+        ;;
+    flatpak-install)
+        flatpak install -y --noninteractive --system -- "$1" "$2"
+        ;;
+    flatpak-remove)
+        flatpak uninstall -y --noninteractive --system -- "$1"
+        ;;
+esac

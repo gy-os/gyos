@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+    <gap>0</gap>
+  </core>
+  <theme>
+    <name>GYos-Dark</name>
+    <cornerRadius>8</cornerRadius>
+    <font name="DejaVu Sans" size="10" />
+  </theme>
+  <keyboard>
+    <default />
+    <keybind key="Super_L" onRelease="yes">
+      <action name="Execute" command="gyos-shell --toggle-launcher" />
+    </keybind>
+    <keybind key="Super_R" onRelease="yes">
+      <action name="Execute" command="gyos-shell --toggle-launcher" />
+    </keybind>
+    <keybind key="W-Return">
+      <action name="Execute" command="xfce4-terminal" />
+    </keybind>
+    <keybind key="W-a"><action name="Execute" command="gyos-shell --toggle-controls" /></keybind>
+    <keybind key="W-v"><action name="Execute" command="gyos-shell --toggle-volume" /></keybind>
+    <keybind key="W-n"><action name="Execute" command="gyos-shell --toggle-notifications" /></keybind>
+    <keybind key="W-c"><action name="Execute" command="gyos-shell --toggle-calendar" /></keybind>
+    <keybind key="W-i"><action name="Execute" command="gyos-apps settings" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="thunar" /></keybind>
+    <keybind key="W-l"><action name="Execute" command="swaylock -f -c 0a0a0a" /></keybind>
+    <keybind key="C-S-Escape"><action name="Execute" command="gyos-apps monitor" /></keybind>
+    <keybind key="Print"><action name="Execute" command="gyos-screenshot full" /></keybind>
+    <keybind key="S-Print"><action name="Execute" command="gyos-screenshot region" /></keybind>
+  </keyboard>
+</labwc_config>

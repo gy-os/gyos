@@ -1,0 +1,47 @@
+window {
+    background-image: linear-gradient(160deg, #0b2046, #101e2a 55%, #162631);
+    color: #e9f1f8;
+}
+
+box#body {
+    background-color: #162631;
+    border: 1px solid #415b6e;
+    border-radius: 12px;
+    padding: 32px;
+    color: #e9f1f8;
+}
+
+label {
+    color: #e9f1f8;
+}
+
+entry, combobox button {
+    background-color: #21394b;
+    color: #e9f1f8;
+    border: 1px solid #415b6e;
+    border-radius: 7px;
+    padding: 8px 12px;
+}
+
+entry:focus {
+    border-color: #9cddf5;
+}
+
+button {
+    background-color: #21394b;
+    color: #e9f1f8;
+    border: 1px solid #415b6e;
+    border-radius: 7px;
+    padding: 8px 16px;
+}
+
+button:hover {
+    background-color: #32576f;
+}
+
+button.suggested-action {
+    background-color: #9cddf5;
+    color: #0a1a26;
+    border-color: #9cddf5;
+    font-weight: bold;
+}

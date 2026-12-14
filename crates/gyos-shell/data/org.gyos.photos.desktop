@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Image Viewer
+Icon=org.gyos.photos
+Exec=gyos-apps photos %f
+Categories=Graphics;
+Terminal=false
+MimeType=image/png;image/jpeg;image/gif;image/bmp;

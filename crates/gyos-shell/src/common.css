@@ -1,0 +1,15 @@
+button, row, switch, entry {
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+button:focus-visible, entry:focus-within, row:focus-visible, switch:focus-visible, checkbutton:focus-visible {
+  outline: 2px solid @gy_accent;
+  outline-offset: -2px;
+}
+switch { background: @gy_control; border: 1px solid @gy_outline; }
+switch slider { background: @gy_ink; }
+switch:checked { background: @gy_accent; }
+switch:checked slider { background: @gy_on_accent; }
+tooltip { background: @gy_surface; color: @gy_ink; }
+popover > contents { background: @gy_surface; color: @gy_ink; border-color: @gy_outline; }
+.panel .heading, .workspace .title { font-size: 1.18em; font-weight: bold; }
+button:disabled { opacity: 0.65; }

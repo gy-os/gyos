@@ -1,0 +1,8 @@
+NAME=GYos
+PRETTY_NAME="GYos 1.1.0"
+ID=gyos
+ID_LIKE=debian
+IMAGE_ID=gyos
+VERSION="1.1.0"
+VERSION_ID="1.1.0"
+VERSION_CODENAME=trixie

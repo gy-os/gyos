@@ -1,0 +1,11 @@
+@import url("file:///etc/xdg/swaync/style.css");
+.control-center, .notification-background .notification {
+  background: #162631;
+  color: #e9f1f8;
+  border: 1px solid #3b5365;
+  border-radius: 10px;
+}
+.control-center button, .control-center switch:checked {
+  background: #294354;
+  color: #e9f1f8;
+}

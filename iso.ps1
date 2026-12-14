@@ -1,0 +1,5 @@
+param([switch]$WslRoot)
+. "$PSScriptRoot/scripts/Gyos.ps1"
+$paths = Get-GyosPaths
+Invoke-GyosWsl @('bash', "$($paths.Project)/scripts/linux/build-shell.sh", $paths.Project, $paths.Cache)
+Invoke-GyosBuildTask 'build-iso' -WslRoot:$WslRoot

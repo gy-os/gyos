@@ -1,0 +1,14 @@
+[package]
+name = "gyos-shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+system-tray = "0.8.9"
+tokio = { version = "1", features = ["rt", "net", "time"] }
+async-channel = "2"
+gtk = { package = "gtk4", version = "0.10" }
+gtk4-layer-shell = "0.7"
+wayland-client = "0.31"
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }

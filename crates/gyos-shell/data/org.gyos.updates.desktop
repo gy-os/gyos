@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Software Updater
+Comment=Check for and install system and security updates
+Icon=org.gyos.updates
+Exec=gyos-apps updates
+Categories=System;Settings;
+Keywords=updates;upgrade;security;apt;patches;
+Terminal=false

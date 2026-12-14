@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+if [ ! -d /run/live/medium ]; then
+    echo 'Install GYos can only run from the live environment.' >&2
+    exit 1
+fi
+
+xhost_granted=0
+# shellcheck disable=SC2317
+cleanup() {
+    if [ "$xhost_granted" -eq 1 ] && command -v xhost >/dev/null 2>&1; then
+        xhost -si:localuser:root >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT INT TERM
+
+if [ -n "${DISPLAY:-}" ] && command -v xhost >/dev/null 2>&1; then
+    if xhost +si:localuser:root >/dev/null 2>&1; then
+        xhost_granted=1
+    fi
+fi
+
+pkexec /usr/local/libexec/gyos-calamares "$@"

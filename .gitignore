@@ -1,0 +1,12 @@
+.dev
+/.artifacts/
+/releases/
+/target/
+__pycache__/
+*.pyc
+.brain
+ROADMAP.md
+docs
+scripts
+test
+tests

@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo 'gyos-calamares must run as root.' >&2
+    exit 1
+fi
+
+runtime_dir=$(mktemp -d /tmp/gyos-calamares-runtime.XXXXXX)
+chmod 0700 "$runtime_dir"
+fstab_moved=0
+
+# shellcheck disable=SC2317
+cleanup() {
+    if [ "$fstab_moved" -eq 1 ] && [ -e /etc/fstab.gyos-live.bak ] && [ ! -e /etc/fstab ]; then
+        mv -f /etc/fstab.gyos-live.bak /etc/fstab || true
+    fi
+    rm -rf -- "$runtime_dir"
+}
+trap cleanup EXIT INT TERM
+
+# live-boot can leave a temporary fstab entry that confuses kpmcore partitioning.
+if [ -e /etc/fstab ]; then
+    mv -f /etc/fstab /etc/fstab.gyos-live.bak
+    fstab_moved=1
+fi
+
+export XDG_RUNTIME_DIR="$runtime_dir"
+export LANG=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
+export QT_QPA_PLATFORM=xcb
+export QT_AUTO_SCREEN_SCALE_FACTOR=1
+
+status=0
+/usr/bin/calamares "$@" || status=$?
+exit "$status"

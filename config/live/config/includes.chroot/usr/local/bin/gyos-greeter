@@ -1,0 +1,34 @@
+#!/bin/sh
+set -eu
+
+if [ -r /etc/default/keyboard ]; then
+    # shellcheck source=/dev/null
+    . /etc/default/keyboard
+    [ -z "${XKBMODEL:-}" ] || export XKB_DEFAULT_MODEL="$XKBMODEL"
+    [ -z "${XKBLAYOUT:-}" ] || export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    [ -z "${XKBVARIANT:-}" ] || export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    [ -z "${XKBOPTIONS:-}" ] || export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+fi
+
+export XDG_CURRENT_DESKTOP=labwc
+export XDG_SESSION_TYPE=wayland
+# Allow software rendering when a virtual display has no hardware 3D context.
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+export GTK_THEME=Adwaita:dark
+export XDG_DATA_DIRS="/usr/local/share:/usr/share"
+umask 077
+
+log="${XDG_RUNTIME_DIR:-/tmp}/gyos-greeter.log"
+greeter_cmd="/usr/bin/gyos-greeter-ui"
+
+if labwc -C /etc/greetd/labwc -S "$greeter_cmd" > "$log" 2>&1; then
+    exit 0
+fi
+
+if [ -n "${WLR_RENDERER:-}" ]; then
+    exit 1
+fi
+
+printf '\nRetrying greeter labwc with the Pixman renderer.\n' >> "$log"
+export WLR_RENDERER=pixman
+exec labwc -C /etc/greetd/labwc -S "$greeter_cmd" >> "$log" 2>&1

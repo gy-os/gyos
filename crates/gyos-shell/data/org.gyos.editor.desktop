@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Text Editor
+Comment=Edit plain text, scripts, and configuration files
+Icon=org.gyos.editor
+Exec=mousepad %F
+Categories=Utility;TextEditor;
+Keywords=text;editor;notes;code;
+Terminal=false
+MimeType=text/plain;text/markdown;text/x-log;application/json;

@@ -1,0 +1,8 @@
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.gyos.installer.run" &&
+        subject.user === "gyos" &&
+        subject.local &&
+        subject.active) {
+        return polkit.Result.YES;
+    }
+});

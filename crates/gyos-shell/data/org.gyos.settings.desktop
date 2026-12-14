@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Icon=org.gyos.settings
+Exec=gyos-apps settings
+Categories=Settings;
+Terminal=false

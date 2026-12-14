@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Software
+Comment=Browse, install, and manage applications
+Icon=org.gyos.software
+Exec=gyos-apps software %f
+Categories=System;PackageManager;
+Keywords=software;apps;packages;apt;flatpak;deb;install;
+Terminal=false
+MimeType=application/vnd.debian.binary-package;

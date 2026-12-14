@@ -1,0 +1,42 @@
+#!/bin/sh
+# Capture a full-screen or region PNG screenshot under Wayland and copy it to the clipboard.
+set -eu
+
+mode=${1:-full}
+target=${2:-}
+
+case "$mode" in
+    full|region) ;;
+    -h|--help)
+        echo 'Usage: gyos-screenshot [full|region] [OUTPUT_PATH]'
+        exit 0
+        ;;
+    *)
+        echo "Unsupported mode: $mode (expected full or region)" >&2
+        exit 2
+        ;;
+esac
+
+if [ -z "$target" ]; then
+    pic_dir=${XDG_PICTURES_DIR:-"$HOME/Pictures"}
+    dest_dir="$pic_dir/Screenshots"
+    mkdir -p -- "$dest_dir"
+    target="$dest_dir/gyos-$(date +%Y%m%d-%H%M%S).png"
+else
+    mkdir -p -- "$(dirname -- "$target")"
+fi
+
+if [ "$mode" = region ]; then
+    geom=$(slurp) || exit 0
+    grim -g "$geom" "$target"
+else
+    grim "$target"
+fi
+
+if command -v wl-copy >/dev/null 2>&1; then
+    wl-copy --type image/png < "$target" >/dev/null 2>&1 || true
+fi
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a "GYos" "Screenshot saved" "$target" >/dev/null 2>&1 || true
+fi
+printf '%s\n' "$target"

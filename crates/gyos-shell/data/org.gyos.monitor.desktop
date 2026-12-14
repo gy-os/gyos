@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Icon=org.gyos.monitor
+Exec=gyos-apps monitor
+Categories=System;
+Terminal=false

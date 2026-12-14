@@ -1,0 +1,131 @@
+.panel-window { background: transparent; }
+.panel, .launcher {
+  background: alpha(@gy_surface, 0.94);
+  color: @gy_ink;
+  padding: 16px;
+  border: 1px solid @gy_outline;
+  border-radius: 12px;
+}
+.panel button, .panel calendar, .launcher entry.search {
+  background: @gy_control;
+  color: @gy_ink;
+  border: 1px solid @gy_divider;
+  box-shadow: none;
+  border-radius: 8px;
+}
+.panel button:hover, .launcher row:hover { background: @gy_hover; border-color: @gy_outline; }
+.panel calendar :selected, .launcher row:selected { background: @gy_accent; color: @gy_on_accent; }
+.panel .obsidian { background: linear-gradient(135deg,#050505,#18181b); color: #fafafa; }
+.panel .carbon { background: linear-gradient(135deg,#18181b,#3f3f46); color: #fafafa; }
+.panel .ocean { background: linear-gradient(135deg,#10264b,#21698a); color: #ffffff; }
+.panel .dusk { background: linear-gradient(135deg,#251d41,#884059); color: #ffffff; }
+.panel .forest { background: linear-gradient(135deg,#103943,#216453); color: #ffffff; }
+.panel .obsidian:hover, .panel .carbon:hover, .panel .ocean:hover, .panel .dusk:hover, .panel .forest:hover { border-color: @gy_accent; }
+.taskbar {
+  background-color: alpha(@gy_bar, 0.92);
+  color: @gy_ink;
+  border-top: 1px solid @gy_divider;
+  padding: 4px 12px;
+}
+.taskbar button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  color: @gy_ink;
+  padding: 4px 8px;
+  min-height: 34px;
+}
+.taskbar button:hover {
+  background: @gy_hover;
+  border-color: @gy_divider;
+}
+.taskbar .tray-btn {
+  padding: 4px 8px;
+}
+.taskbar .start {
+  background: @gy_control;
+  border: 1px solid @gy_outline;
+  padding: 4px 8px;
+}
+.taskbar .start:hover {
+  background: @gy_hover;
+  border-color: @gy_accent;
+}
+.taskbar .task-btn {
+  padding: 4px 8px;
+}
+.taskbar .task-btn.running {
+  background: alpha(@gy_control, 0.72);
+}
+.taskbar .task-btn.active {
+  background: @gy_hover;
+  border-color: @gy_outline;
+  box-shadow: inset 0 -2px @gy_accent;
+}
+.clock { font-variant-numeric: tabular-nums; padding: 0 8px; font-weight: 500; }
+.launcher { padding: 14px; }
+.launcher entry.search { border: 1px solid @gy_outline; padding: 4px 8px; }
+.launcher entry.search:focus-within { border-color: @gy_accent; }
+.launcher list { background: transparent; color: @gy_ink; }
+.launcher row { border-radius: 8px; padding: 8px 10px; }
+.launcher row:selected { background: @gy_hover; color: @gy_ink; border: 1px solid @gy_outline; }
+.launcher .cat-pill {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.85em;
+  background: @gy_control;
+  color: @gy_quiet;
+  border: 1px solid @gy_divider;
+}
+.launcher .cat-pill:checked {
+  background: @gy_accent;
+  color: @gy_on_accent;
+  border-color: @gy_accent;
+  font-weight: bold;
+}
+.launcher .power-bar {
+  border-top: 1px solid @gy_divider;
+  padding-top: 10px;
+  margin-top: 4px;
+}
+.desktop-shortcut {
+  background: alpha(@gy_surface, 0.80);
+  color: @gy_ink;
+  border: 1px solid alpha(@gy_outline, 0.70);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: none;
+  min-width: 84px;
+}
+.desktop-shortcut:hover {
+  background: alpha(@gy_hover, 0.92);
+  border-color: @gy_accent;
+}
+.desktop-shortcut:focus-visible {
+  outline: 2px solid @gy_accent;
+}
+.panel scale trough {
+  background: @gy_control;
+  border: 1px solid @gy_divider;
+  border-radius: 999px;
+  min-height: 6px;
+}
+.panel scale highlight {
+  background: @gy_accent;
+  border-radius: 999px;
+}
+.panel scale slider {
+  background: @gy_ink;
+  border: 1px solid @gy_outline;
+  border-radius: 999px;
+  min-width: 14px;
+  min-height: 14px;
+}
+.mixer-card {
+  background: @gy_control;
+  border: 1px solid @gy_divider;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.muted { color: @gy_quiet; font-size: 0.9em; }

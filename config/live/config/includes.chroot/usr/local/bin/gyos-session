@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+
+if [ "$(id -u)" -eq 0 ]; then
+    echo 'Start the GYos session from a user login.' >&2
+    exit 1
+fi
+
+if [ -r /etc/default/keyboard ]; then
+    # shellcheck source=/dev/null
+    . /etc/default/keyboard
+    [ -z "${XKBMODEL:-}" ] || export XKB_DEFAULT_MODEL="$XKBMODEL"
+    [ -z "${XKBLAYOUT:-}" ] || export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    [ -z "${XKBVARIANT:-}" ] || export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    [ -z "${XKBOPTIONS:-}" ] || export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+fi
+
+export XDG_CURRENT_DESKTOP=labwc
+export XDG_SESSION_DESKTOP=labwc
+export XDG_SESSION_TYPE=wayland
+# A DRM device can provide display output without a hardware GL renderer.
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+umask 077
+if command -v xdg-user-dirs-update >/dev/null 2>&1; then
+    xdg-user-dirs-update || true
+fi
+mkdir -p -- "$HOME/Desktop" "$HOME/Documents" "$HOME/Downloads" "$HOME/Pictures/Screenshots"
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize,close' >/dev/null 2>&1 || true
+fi
+log="${XDG_RUNTIME_DIR:?}/gyos-labwc.log"
+if labwc "$@" > "$log" 2>&1; then
+    exit 0
+fi
+
+if [ -n "${WLR_RENDERER:-}" ]; then
+    exit 1
+fi
+# Keep the virtual display usable when GBM cannot create a GLES context.
+printf '\nRetrying labwc with the Pixman renderer.\n' >> "$log"
+export WLR_RENDERER=pixman
+exec labwc "$@" >> "$log" 2>&1

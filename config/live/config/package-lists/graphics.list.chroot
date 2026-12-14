@@ -1,0 +1,16 @@
+dbus-user-session
+fonts-dejavu-core
+fonts-dejavu-mono
+fonts-noto-core
+fonts-wqy-microhei
+greetd
+grim
+labwc
+libegl-mesa0
+libgl1-mesa-dri
+libglx-mesa0
+mesa-va-drivers
+mesa-utils
+wayland-utils
+x11-utils
+xwayland

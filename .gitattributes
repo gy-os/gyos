@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.ps1 text eol=lf
+*.hook.chroot text eol=lf
+/config/live/** text eol=lf
+/VERSION text eol=lf
+*.iso binary

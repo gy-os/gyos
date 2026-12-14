@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=Open the command-line shell
+Icon=org.gyos.terminal
+Exec=xfce4-terminal --disable-server
+Categories=System;TerminalEmulator;
+Keywords=terminal;shell;bash;console;cli;
+Terminal=false

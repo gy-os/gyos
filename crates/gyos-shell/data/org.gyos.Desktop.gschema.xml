@@ -1,0 +1,43 @@
+<schemalist>
+  <schema id="org.gyos.Desktop" path="/org/gyos/desktop/">
+    <key name="appearance" type="s">
+      <choices><choice value="system"/><choice value="light"/><choice value="dark"/></choices>
+      <default>'dark'</default>
+    </key>
+    <key name="accent" type="s">
+      <choices>
+        <choice value="mono"/><choice value="blue"/><choice value="emerald"/>
+        <choice value="violet"/><choice value="amber"/>
+        <choice value="sky"/><choice value="mint"/><choice value="iris"/>
+      </choices>
+      <default>'mono'</default>
+    </key>
+    <key name="high-contrast" type="b"><default>false</default></key>
+    <key name="large-text" type="b"><default>false</default></key>
+    <key name="reduce-motion" type="b"><default>false</default></key>
+    <key name="wallpaper" type="s"><default>''</default></key>
+    <key name="background" type="s">
+      <choices>
+        <choice value="obsidian"/><choice value="carbon"/>
+        <choice value="ocean"/><choice value="dusk"/><choice value="forest"/>
+      </choices>
+      <default>'obsidian'</default>
+    </key>
+    <key name="clock-12h" type="b"><default>false</default></key>
+    <key name="hidden-files" type="b"><default>false</default></key>
+    <key name="wrap-lines" type="b"><default>true</default></key>
+    <key name="taskbar-align" type="s">
+      <choices><choice value="center"/><choice value="left"/></choices>
+      <default>'center'</default>
+    </key>
+    <key name="taskbar-labels" type="b"><default>false</default></key>
+    <key name="taskbar-size" type="s">
+      <choices><choice value="compact"/><choice value="standard"/><choice value="large"/></choices>
+      <default>'standard'</default>
+    </key>
+    <key name="pinned-apps" type="as">
+      <default>['org.gyos.files.desktop', 'org.gyos.terminal.desktop', 'org.gyos.software.desktop', 'org.gyos.settings.desktop']</default>
+    </key>
+    <key name="show-desktop-icons" type="b"><default>true</default></key>
+  </schema>
+</schemalist>

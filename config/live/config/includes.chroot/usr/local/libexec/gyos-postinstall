@@ -1,0 +1,48 @@
+#!/bin/sh
+set -eu
+
+# Remove live console autologin drop-ins so installed TTYs require credentials.
+rm -f /etc/systemd/system/getty@tty1.service.d/10-live-console.conf
+rmdir --ignore-fail-on-non-empty /etc/systemd/system/getty@tty1.service.d 2>/dev/null || true
+
+rm -f /etc/systemd/system/serial-getty@ttyS0.service.d/10-live-console.conf
+rmdir --ignore-fail-on-non-empty /etc/systemd/system/serial-getty@ttyS0.service.d 2>/dev/null || true
+
+# Replace greetd config without [initial_session] so the installed system opens gtkgreet.
+cat > /etc/greetd/config.toml <<'EOF'
+[terminal]
+vt = 7
+switch = true
+
+[default_session]
+command = "/usr/local/bin/gyos-greeter"
+user = "_greetd"
+EOF
+chown root:root /etc/greetd/config.toml
+chmod 0644 /etc/greetd/config.toml
+
+# Remove live installer launchers, policies, and Calamares config.
+rm -f \
+    /etc/polkit-1/rules.d/49-gyos-live-installer.rules \
+    /usr/share/polkit-1/actions/org.gyos.installer.policy \
+    /usr/share/applications/org.gyos.installer.desktop \
+    /usr/share/icons/hicolor/scalable/apps/org.gyos.installer.svg \
+    /usr/local/share/icons/hicolor/scalable/apps/calamares.svg \
+    /usr/local/bin/gyos-installer \
+    /usr/local/libexec/gyos-calamares \
+    /etc/fstab.gyos-live.bak
+rm -rf /etc/calamares
+
+if [ ! -f /etc/default/grub ] && [ -f /usr/share/grub/default/grub ]; then
+    cp /usr/share/grub/default/grub /etc/default/grub
+    chmod 0644 /etc/default/grub
+fi
+
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database /usr/share/applications || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t /usr/share/icons/hicolor || true
+fi
+
+rm -f /usr/local/libexec/gyos-postinstall

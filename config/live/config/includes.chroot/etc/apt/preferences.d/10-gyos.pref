@@ -1,0 +1,17 @@
+# Keep official Debian Trixie, trixie-updates, and trixie-security as primary sources.
+Package: *
+Pin: release a=stable
+Pin-Priority: 500
+
+Package: *
+Pin: release a=stable-updates
+Pin-Priority: 500
+
+Package: *
+Pin: release a=stable-security
+Pin-Priority: 500
+
+# Prioritize signed GYos packages when a local or mirror GYos APT repository is configured.
+Package: *
+Pin: release o=GYos
+Pin-Priority: 600
